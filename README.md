@@ -1,10 +1,3 @@
-> **ℹ️ Nota para quien revisa (subconjunto «web + docs»):** este repo contiene la **demo web
-> desplegable** (`web/`, 100% autocontenida, sin backend ni secretos) y la **documentación** (`*.md`).
-> El código fuente completo del flujo — motor Python (`engine/`), pruebas (`tests/`), datos crudos
-> (`datos/`) y generación del dataset (`build_static.py`) — está en el repo local de trabajo y se puede
-> añadir aquí si lo necesitas. Las referencias a `run.py`, `server.py`, `engine/`, etc. más abajo
-> apuntan a ese código completo.
-
 # Cuadra · De registrarse a facturar
 
 Reto de **Growth IA** (Cuadra). Un flujo con IA, **end-to-end en Python**, que hace que más
@@ -147,6 +140,7 @@ reto-cuadra/
 ├── ESTRATEGIA.md           # narrativa de negocio: problema → solución → impacto → escala
 ├── CHECKLIST.md            # cumplimiento de requerimientos originales + rúbrica
 ├── PRUEBAS.md              # evidencia de pruebas (unitarias, e2e, paridad Python↔JS)
+├── MIGRACION_SUPABASE.md   # diseño de paso a producción (Postgres/Supabase + auth + RLS)
 ├── web/                    # front estático desplegable (index + app + engine + data/)
 │   ├── index.html
 │   ├── style.css
@@ -314,6 +308,7 @@ timing (cuándo intervenir), simulación de impacto y plan de medición con tama
 - **`ESTRATEGIA.md`** — narrativa de negocio (problema → decisión → impacto → riesgos → escala).
 - **`PRUEBAS.md`** — evidencia de pruebas (unitarias, end-to-end, paridad Python↔JS).
 - **`CHECKLIST.md`** — cumplimiento de los requerimientos originales y del brief.
+- **`MIGRACION_SUPABASE.md`** — diseño de paso a producción: esquema Postgres/Supabase (fiel a los CSVs), auth Google, RLS y orden de migración.
 
 ---
 

@@ -108,6 +108,9 @@ La IA **redacta y diagnostica; nunca decide** qué usuario avanza ni calcula la 
 
 ## Escalabilidad (cómo pasaría esto a producción)
 
+> El diseño completo (esquema SQL, auth Google, RLS y orden de migración) está en
+> [`MIGRACION_SUPABASE.md`](MIGRACION_SUPABASE.md).
+
 1. **DB**: `web/data/cuadra.json` → Postgres (Supabase) con un job que exporte el dataset;
    el motor JS se sustituye por el mismo motor Python servido por API.
 2. **LLM en servidor**: función serverless (Vercel/Netlify Edge) que llame al LLM con la key

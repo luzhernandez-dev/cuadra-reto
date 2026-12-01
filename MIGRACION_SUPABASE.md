@@ -1,0 +1,142 @@
+# Migración a Supabase (diseño, no implementado)
+
+> **Estado:** propuesta de diseño — **P2 / futuro**. No toca la demo actual, que sigue siendo estática,
+> autocontenida y sin backend. Este documento aclara *cómo* pasaría el flujo a producción, con el modelo
+> de datos real del proyecto, para que quede claro que Supabase está contemplado y razonado.
+
+## Por qué no ahora (y por qué es correcto)
+
+- **1.500 contactos sintéticos** no justifican una base de datos: el dataset embebido (`web/data/cuadra.json`,
+  608 KB) es la fuente única y carga en <1 s.
+- La demo es **estática, sin backend, sin secretos y gratis**. Supabase exige credenciales (URL + service
+  role); habría que exponerlas o montar una API intermedia.
+- El reto evalúa el **bucle growth** (detectar → intervenir → medir → conectar con la NSM), no la
+  infraestructura. Una DB no suma a ese criterio.
+
+## Cuándo sí
+
+Cuando haya **datos reales**, **envíos reales**, **auth de Google** y un **modelo predictivo**. Ese es el
+salto a producción (hoy declarado fuera de alcance). El orden de migración está al final.
+
+## Modelo de datos (SQL Postgres / Supabase)
+
+El esquema refleja fielmente los CSVs de `datos/` (valores reales verificados).
+
+```sql
+-- Dominios (valores reales de los CSVs)
+create type canal      as enum ('organico', 'referido', 'contador', 'pago');
+create type segmento   as enum ('autonomo', 'pyme');
+create type etapa_crm  as enum ('registrado', 'PQL', 'cliente');
+create type etapa_prod as enum (
+  'registro', 'configuro_empresa', 'creo_cliente',
+  'emitio_primera_factura', 'emitio_5_facturas'
+);
+create type plan       as enum ('Basico', 'Pro');
+
+-- 1) Contactos (antes crm_contactos.csv)
+create table contactos (
+  id_contacto    text primary key,                 -- 'C00001'
+  nombre         text not null,
+  email          text not null unique,
+  fecha_registro date not null,
+  canal          canal      not null,
+  segmento       segmento   not null,
+  actividad      text,
+  etapa_crm      etapa_crm  not null default 'registrado',
+  -- auth de Google (Supabase Auth) liga al usuario real
+  auth_uid       uuid references auth.users (id) on delete set null
+);
+
+-- 2) Eventos de producto (antes eventos_producto.csv)
+create table eventos_producto (
+  id_contacto text       references contactos (id_contacto) on delete cascade,
+  evento      etapa_prod not null,
+  fecha       date       not null,
+  primary key (id_contacto, evento)
+);
+
+-- 3) Pagos (antes pagos.csv)
+create table pagos (
+  id_contacto    text           references contactos (id_contacto) on delete cascade,
+  fecha_pago     date           not null,
+  plan           plan           not null,
+  importe_eur_mes numeric(10,2) not null,
+  primary key (id_contacto, fecha_pago)
+);
+```
+
+### Tablas de producción (lo que hoy es simulado)
+
+```sql
+-- 4) Intervenciones: el plan priorizado, listo para enviar (hoy el plan solo se imprime)
+create table intervenciones (
+  id           uuid primary key default gen_random_uuid(),
+  id_contacto  text        references contactos (id_contacto) on delete cascade,
+  etapa_atasco etapa_prod  not null,
+  score        numeric(5,2) not null,               -- 0..100 (heurístico hoy)
+  diagnostico  text,
+  mensaje      text        not null,
+  variante     text        not null,                -- 'A' | 'B' | 'C' (A/B)
+  canal_envio  text        not null,                -- email | in-app | gestor/contador
+  estado       text        not null default 'pendiente',  -- pendiente|enviado|rebotado|bloqueado
+  creada_en    timestamptz not null default now()
+);
+
+-- 5) Envíos: para el A/B REAL (hoy los clics y 'avanzó de etapa' son simulados)
+create table envios (
+  id           uuid primary key default gen_random_uuid(),
+  intervencion uuid references intervenciones (id) on delete cascade,
+  variante     text not null,
+  enviado_en   timestamptz,
+  abierto_en   timestamptz,
+  clic_en      timestamptz,
+  avanzo_etapa boolean not null default false
+);
+```
+
+Con `envios` se calcula la misma métrica que usa el motor hoy —**tasa de avance = avanzaron ÷ enviados**—
+pero con datos medidos en vez de simulados. La tarjeta "Impacto de elegir A vs B" pasaría de *proyección*
+a *resultado*.
+
+## Cómo se conecta con el motor actual (misma interfaz, otro origen)
+
+Hoy `build_static.py` lee los CSVs y genera `web/data/cuadra.json`. La migración **no reescribe el
+motor**: se sustituye el origen de datos por una consulta/Edge Function que sirve el mismo JSON:
+
+```
+CSV (datos/)  ──build_static.py──▶  web/data/cuadra.json        (demo actual)
+Supabase      ──Edge Function──▶  mismo JSON / motor Python     (producción)
+```
+
+El motor determinista (`engine/` en Python, `web/engine.js` en el navegador) consume la misma salida,
+así que el cálculo del funnel, los gaps, el score y el impacto **no cambia**. Cambia de dónde salen los
+datos y de dónde se mide el resultado (tabla `envios` real).
+
+## Auth de Google
+
+El login con Google del enunciado se hace real con **Supabase Auth** (proveedor Google). El campo
+`contactos.auth_uid` liga cada contacto a su usuario autenticado, sin gestionar contraseñas propias.
+
+## Privacidad (Row Level Security)
+
+```sql
+-- El usuario final solo ve su propia fila
+create policy "ver lo suyo" on contactos
+  for select using (auth_uid = auth.uid());
+
+-- El equipo growth ve todo (rol de Postgres 'growth'); el usuario final, nada
+create policy "growth lee todo" on contactos
+  for select to growth using (true);
+```
+
+Mismo patrón para `eventos_producto`, `pagos`, `intervenciones` y `envios` (solo equipo `growth`).
+Antes de escribir a clientes reales sigue faltando **consentimiento (RGPD)**, declarado como pendiente.
+
+## Orden de migración (cuando toque)
+
+1. Crear tablas + importar los CSVs (`contactos`, `eventos_producto`, `pagos`).
+2. Sustituir el JSON embebido por una consulta/Edge Function (misma interfaz, cero cambios en el motor).
+3. Supabase Auth (Google) + RLS.
+4. Enviar intervenciones reales desde un ESP/CRM con consentimiento (RGPD), midiendo en `envios`.
+5. Modelo predictivo de propensión a facturar (p. ej. XGBoost) sustituyendo el `score` heurístico,
+   con el determinista como *fallback*.
