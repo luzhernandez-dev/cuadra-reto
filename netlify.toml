@@ -1,0 +1,21 @@
+# Cuadra · despliegue estático en Netlify
+#
+# La app es 100% estática: el motor determinista corre en el navegador (web/engine.js)
+# y el dataset se embebe en web/data/cuadra.json (generado con `python3 build_static.py`).
+# No hay build, no hay backend, no hay secretos.
+
+[build]
+  publish = "web"
+
+# El dataset JSON no debe cachearse en exceso (para que un re-despliegue se vea al momento).
+[[headers]]
+  for = "/data/*.json"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+
+# Cabeceras de seguridad básicas (opcional, no bloqueantes).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

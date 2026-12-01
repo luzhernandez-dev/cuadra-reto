@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cuadra · De registrarse a facturar — Demo</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ ESTADOS GLOBALES (carga / error) ============ -->
+<div id="loadState" class="load-state">Cargando datos…</div>
+<div id="loadError" class="load-error hidden">
+  <span id="loadErrorMsg">No se pudieron cargar los datos.</span>
+  <button class="btn btn-primary" onclick="App.retryLoad()">Reintentar</button>
+</div>
+
+<!-- ============ BARRA SUPERIOR ============ -->
+<header class="topbar">
+  <button class="brand" onclick="App.home()">
+    <span class="brand-mark">◧</span> <span class="brand-name">Cuadra</span>
+    <span class="brand-tag">demo de activación</span>
+  </button>
+
+  <nav class="dots" id="dots" aria-label="escenas"></nav>
+
+  <div class="top-actions">
+    <div class="view-switch" id="viewSwitch">
+      <button id="viewUserBtn" class="vs-btn active" onclick="App.setView('user')">👤 Usuario</button>
+      <button id="viewGrowthBtn" class="vs-btn" onclick="App.setView('growth')">📈 Equipo Growth</button>
+    </div>
+    <button id="tourBtn" class="btn btn-ghost" onclick="App.toggleTour()">▶ Recorrido guiado</button>
+    <button class="btn btn-ghost" onclick="App.reset()" title="Reiniciar demo">↺</button>
+  </div>
+</header>
+
+<div class="demo-banner">Datos <b>sintéticos</b> de demostración — no son datos reales de Cuadra ni de ningún cliente. Los números se recalculan en tu navegador.</div>
+
+<!-- ============ ESCENA 1 · GOOGLE ============ -->
+<section class="scene scene--light" id="scene-google">
+  <div class="google-wrap">
+    <div id="google-home" class="google-home">
+      <div class="google-logo"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></div>
+      <div class="google-bar">
+        <span class="g-icon">🔍</span>
+        <input id="gq" type="text" value="software facturación autónomos" readonly />
+        <span class="g-icon">🎤</span>
+      </div>
+      <div class="google-actions">
+        <button class="g-btn" onclick="App.googleSearch()">Buscar con Google</button>
+        <button class="g-btn" onclick="App.googleSearch()">Voy a tener suerte</button>
+      </div>
+      <p class="google-hint">Simulación · escribe y pulsa Enter, o elige la búsqueda sugerida.</p>
+    </div>
+
+    <div id="google-results" class="google-results hidden">
+      <div class="google-searchline">
+        <span class="g-icon">🔍</span>
+        <span class="google-query">software facturación autónomos</span>
+        <span class="g-icon">✕</span>
+      </div>
+      <p class="g-meta">Unos 2.140.000 resultados (0,42 segundos)</p>
+
+      <div class="g-ad" onclick="App.go('landing')">
+        <div class="g-ad-badge">Patrocinado</div>
+        <div class="g-url">www.cuadra.app ▾</div>
+        <div class="g-title">Cuadra · Factura con Verifactu por 0€ — Crea tu cuenta gratis</div>
+        <div class="g-desc">Ahorra tiempo, olvídate del papeleo. Factura electrónica, IVA automático y cobro más rápido. Es GRATIS para siempre, sin tarjeta.</div>
+      </div>
+
+      <div class="g-result" onclick="App.go('landing')">
+        <div class="g-url">www.cuadra.app ▾</div>
+        <div class="g-title">Cuadra — Software de administración para pymes y autónomos</div>
+        <div class="g-desc">Vende, factura y administra todo de forma simple y automática. Verifactu al día, IVA automático y cobro más rápido. Gratis para siempre, sin tarjeta.</div>
+      </div>
+
+      <div class="g-result g-muted">
+        <div class="g-url">www.facturadirecta.es ▾</div>
+        <div class="g-title">FacturaDirecta — Programa de facturación online</div>
+        <div class="g-desc">Facturación electrónica para empresas. Planes desde 9€/mes.</div>
+      </div>
+
+      <div class="g-result g-muted">
+        <div class="g-url">www.holafactura.com ▾</div>
+        <div class="g-title">HolaFactura — Facturación sencilla</div>
+        <div class="g-desc">Herramienta de facturación con soporte de IVA y presupuestos.</div>
+      </div>
+
+      <p class="google-hint">Haz clic en el resultado de Cuadra para continuar →</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 2 · LANDING (estilo Cuadra España) ============ -->
+<section class="scene scene--landing hidden" id="scene-landing">
+  <nav class="land-nav">
+    <span class="land-logo"><span class="brand-mark">◧</span> Cuadra</span>
+    <span class="land-links">
+      <a>Soluciones ▾</a><a>Planes</a><a>Contacto</a><a>Verifactu</a>
+      <a class="ayuda" onclick="App.scrollHelp()">💬 Ayuda</a>
+      <button class="btn btn-outline">Ingresa</button>
+      <button class="btn btn-primary" onclick="App.go('registro')">Crear cuenta</button>
+    </span>
+  </nav>
+
+  <div class="land-hero">
+    <div class="land-copy">
+      <div class="eyebrow">Software de administración para pymes y autónomos</div>
+      <h1>Ahorra tiempo, olvídate del papeleo y haz crecer tu negocio</h1>
+      <p class="land-sub">El programa con el que puedes vender, facturar y administrar todo de forma simple y automática. Desde un solo lugar y en la nube.</p>
+      <div class="land-cta">
+        <button class="btn btn-green btn-lg" onclick="App.go('registro')">Factura con Verifactu por 0€</button>
+        <button class="link-btn" onclick="App.openTour()">Ver tour del producto</button>
+      </div>
+      <div class="trust-badges">
+        <span>Es GRATIS para siempre</span><span>Sin tarjeta de crédito</span><span>Sin compromiso</span>
+      </div>
+    </div>
+    <div class="land-visual">
+      <div class="invoice-card">
+        <div class="inv-head"><b>FACTURA</b><span class="inv-num">Nº 2026-0142</span></div>
+        <div class="inv-row"><span>Emisor</span><span class="inv-em">Taller Luces SL · B12345678</span></div>
+        <div class="inv-row"><span>Cliente</span><span>Restaurante El Rincón</span></div>
+        <div class="inv-line"><span>Servicio mantenimiento</span><span>180,00 €</span></div>
+        <div class="inv-line"><span>IVA 21%</span><span>37,80 €</span></div>
+        <div class="inv-total"><span>Total</span><span>217,80 €</span></div>
+        <button class="inv-btn">Guardar y emitir</button>
+        <div class="inv-verifactu">✓ Verifactu · facturación electrónica</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="welcome-band">
+    <div>
+      <h3>¡Te damos la bienvenida a Cuadra!</h3>
+      <p>Explora con confianza esta solución en la nube que te permite <b>administrar tu negocio, facturar electrónicamente y vender en línea.</b> Ideal para pymes y autónomos. Crea tu primera factura y gestiona items probando nuestras funciones inteligentes potenciadas con IA.</p>
+    </div>
+    <button class="btn btn-green" onclick="App.openTour()">Empieza tu recorrido</button>
+  </div>
+
+  <div class="help-center" id="help-center">
+    <div class="help-hero">
+      <h2>Hola. ¿Cómo podemos ayudarte? 👋</h2>
+      <p>Centro de Ayuda de Cuadra: guías rápidas para facturar, configurar tu empresa y cobrar.</p>
+      <div class="help-search">
+        <input type="text" placeholder="Busca en el Centro de Ayuda… (ej. «primera factura»)" />
+        <button>Buscar</button>
+      </div>
+    </div>
+    <div class="help-cats">
+      <div class="help-cat"><span class="ico">🧾</span><b>Crear tu primera factura</b><span>Guía paso a paso con IVA y Verifactu.</span></div>
+      <div class="help-cat"><span class="ico">🏢</span><b>Configurar tu empresa</b><span>NIF, dirección fiscal y datos de facturación.</span></div>
+      <div class="help-cat"><span class="ico">👥</span><b>Clientes y productos</b><span>Alta de clientes e items con su IVA.</span></div>
+    </div>
+  </div>
+
+  <div class="compliance-band">
+    <span class="compliance-pill">🏛️ <b>Software homologado</b> · Agencia Tributaria</span>
+    <span class="compliance-pill">🧾 <b>IVA automático</b> al día</span>
+    <span class="compliance-pill">⚖️ <b>Verifactu</b> · obligatorio desde 1 enero 2027</span>
+  </div>
+
+  <div class="land-feats">
+    <div class="feat"><span class="feat-ico">⚡</span><b>Facturas en segundos</b><span>Plantillas listas y autocompletado de clientes.</span></div>
+    <div class="feat"><span class="feat-ico">🧾</span><b>IVA automático</b><span>Tipos impositivos y retenciones al día, sin papeleo.</span></div>
+    <div class="feat"><span class="feat-ico">⚖️</span><b>Verifactu al día</b><span>Emite facturas verificables a la AEAT sin complicarte.</span></div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat"><div class="v">+40.000</div><div class="l">autónomos en el mundo prefieren Cuadra</div></div>
+    <div class="stat"><div class="v">+13 países</div><div class="l">donde tenemos presencia</div></div>
+    <div class="stat"><div class="v">+10 años</div><div class="l">de experiencia</div></div>
+    <div class="stat"><div class="v">+100 millones</div><div class="l">facturas generadas</div></div>
+  </div>
+
+  <div class="testi-grid">
+    <div class="testi"><p>"Cuadra me permite tener la empresa en la palma de la mano. Agilizo la facturación en segundos."</p><div class="who"><b>Javier Zambrano</b><span>Gerente General · Simbiótica</span></div></div>
+    <div class="testi"><p>"Fue muy amigable cargar todos los productos y llevar el control de todo. Nos va súper bien."</p><div class="who"><b>Isabel Uribe</b><span>CEO · Milamores</span></div></div>
+    <div class="testi"><p>"Recomiendo Cuadra a quienes les cuesta la facturación. Es muy fácil, se volvió un compañero."</p><div class="who"><b>Ana María Jiménez</b><span>Joyera</span></div></div>
+  </div>
+
+  <div class="faq">
+    <h3 class="faq-title">Explora las preguntas frecuentes</h3>
+    <details><summary>¿De qué manera Cuadra puede ayudar a mi negocio como software de facturación?</summary><p>Cuadra es un software de facturación en la nube que facilita la creación, envío y gestión de facturas electrónicas. Es ideal para autónomos y pymes que buscan simplificar su facturación y cumplir con la normativa española (Verifactu).</p></details>
+    <details><summary>¿Cuadra es compatible con las normativas fiscales españolas?</summary><p>Sí. Cuadra cumple con las normativas fiscales de España, incluido Verifactu, para emitir facturas electrónicas con el formato adecuado a la Agencia Tributaria.</p></details>
+    <details><summary>¿Puedo realizar facturas electrónicas desde Cuadra?</summary><p>¡Claro que sí! Puedes emitir facturas electrónicas aceptadas por la Agencia Tributaria y enviarlas a tus clientes de forma digital.</p></details>
+  </div>
+
+  <footer class="site-footer">
+    <div class="cols">
+      <div>
+        <h4>Productos</h4>
+        <a>Software de facturación</a><a>Sistema Verifactu</a><a>Centro de ayuda</a>
+      </div>
+      <div>
+        <h4>Contenido educativo</h4>
+        <a>Blog Inteligencia Empresarial</a><a>Escuela de emprendedores</a><a>Centro de ayuda</a>
+      </div>
+      <div>
+        <h4>Enlaces útiles</h4>
+        <a>Contáctanos</a><a>Quiénes somos</a><a>Estado de las soluciones</a>
+      </div>
+    </div>
+    <div class="footnote">Con Cuadra ganas tiempo · COPYRIGHT © 2026 Soluciones Cuadra S.L. · España</div>
+  </footer>
+</section>
+
+<!-- ============ ESCENA 3 · REGISTRO ============ -->
+<section class="scene scene--light hidden" id="scene-registro">
+  <div class="reg-card">
+    <div class="reg-side">
+      <span class="land-logo"><span class="brand-mark">◧</span> Cuadra</span>
+      <h2>Empieza a facturar hoy.</h2>
+      <ul class="reg-list">
+        <li>✓ Facturas legales en 2 minutos</li>
+        <li>✓ IVA y retenciones automáticos</li>
+        <li>✓ Sin tarjeta, plan gratis</li>
+      </ul>
+    </div>
+    <div class="reg-form">
+      <h3>Crea tu cuenta</h3>
+      <label>Nombre</label>
+      <input id="regNombre" type="text" value="María López" />
+      <label>Email</label>
+      <input id="regEmail" type="email" value="maria@tallerluces.es" />
+      <label>Contraseña</label>
+      <input type="password" value="••••••••" />
+      <button class="btn btn-primary btn-block" onclick="App.signup()">Crear cuenta</button>
+      <button class="btn btn-google btn-block">o continúa con Google</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 4 · APP (checklist) ============ -->
+<section class="scene scene--app hidden" id="scene-app">
+  <div class="app-shell">
+    <aside class="app-side">
+      <div class="app-logo"><span class="brand-mark">◧</span> Cuadra</div>
+      <div class="app-nav">
+        <a class="active">🏠 Inicio</a>
+        <a>🧾 Facturas</a>
+        <a>👥 Clientes</a>
+        <a>📦 Productos</a>
+        <a>⚙️ Configuración</a>
+      </div>
+      <div class="app-user">👩 <span id="appUserName">María</span></div>
+    </aside>
+
+    <main class="app-main">
+      <div class="app-top">
+        <h2>Hola, <span id="appHelloName">María</span> 👋</h2>
+        <span class="app-plan">Plan Gratis</span>
+      </div>
+
+      <div class="checklist" id="checklist">
+        <div class="cl-title" id="clTitle">Te quedan <b>3 pasos</b> para tu primera factura</div>
+
+        <div class="cl-step" id="step1" onclick="App.openStep(1)">
+          <span class="cl-check" id="cl1">1</span>
+          <div class="cl-body">
+            <b>Configura tu empresa</b>
+            <span class="cl-sub" id="cl-sub-1">NIF + dirección fiscal (obligatorio para emitir)</span>
+          </div>
+          <span class="cl-btn" id="cl1btn">Hacer ahora</span>
+        </div>
+
+        <div class="cl-step" id="step2" onclick="App.openStep(2)">
+          <span class="cl-check" id="cl2">2</span>
+          <div class="cl-body">
+            <b>Crea tu primer cliente</b>
+            <span class="cl-sub" id="cl-sub-2">Nombre y datos fiscales de tu cliente</span>
+          </div>
+          <span class="cl-btn" id="cl2btn">Hacer ahora</span>
+        </div>
+
+        <div class="cl-step" id="step3" onclick="App.openStep(3)">
+          <span class="cl-check" id="cl3">3</span>
+          <div class="cl-body">
+            <b>Emite tu primera factura</b>
+            <span class="cl-sub" id="cl-sub-3">Producto + IVA → Guardar y emitir</span>
+          </div>
+          <span class="cl-btn" id="cl3btn">Hacer ahora</span>
+        </div>
+      </div>
+
+      <div class="step-form hidden" id="stepForm">
+        <div class="sf-head">
+          <b id="sfTitle">Configura tu empresa</b>
+          <span id="sfHint"></span>
+        </div>
+        <div class="sf-body" id="sfBody"></div>
+        <div class="sf-foot">
+          <span class="sf-err hidden" id="sfErr"></span>
+          <button class="btn btn-ghost" onclick="App.closeStep()">Cancelar</button>
+          <button class="btn btn-primary" onclick="App.saveStep()">Guardar</button>
+        </div>
+      </div>
+
+      <div class="stuck-banner hidden" id="stuckBanner">
+        <span class="stuck-ico">💌</span>
+        <div class="stuck-text">
+          <b>Llevas 3 días sin crear tu cliente.</b>
+          <span>Te enviamos una ayuda para que sigas justo donde lo dejaste.</span>
+        </div>
+        <button class="btn btn-primary" onclick="App.go('inbox')">Ver lo que recibes →</button>
+      </div>
+
+      <div class="success-banner hidden" id="successBanner">
+        <span class="success-ico">🎉</span>
+        <div class="success-text">
+          <b>¡Has emitido tu primera factura!</b>
+          <span>Ya estás facturando con Cuadra. Esto es lo que ocurrió por detrás para ayudarte a llegar hasta aquí.</span>
+        </div>
+        <button class="btn btn-primary" onclick="App.setView('growth')">Ver cómo lo hizo el equipo →</button>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ============ ESCENA 5 · INBOX (emails de activación) ============ -->
+<section class="scene scene--mail hidden" id="scene-inbox">
+  <div class="mail-shell">
+    <div class="mail-side">
+      <div class="mail-compose">✉️ Redactar</div>
+      <div class="mail-folders">
+        <a class="active">Recibidos <span id="mailCount">1</span></a>
+        <a>Destacados</a>
+        <a>Enviados</a>
+        <a>Borradores</a>
+      </div>
+      <div class="mail-account" id="mailAccount">maria@tallerluces.es</div>
+    </div>
+
+    <div class="mail-list" id="mailList">
+      <div class="mail-toolbar"><b>Recibidos</b> <span class="mail-tab">Principal</span></div>
+      <div class="mail-thread unread" id="mailThread" onclick="App.openEmail()">
+        <span class="mail-avatar" id="mailAvatar">◧</span>
+        <span class="mail-from" id="mailFrom">Cuadra</span>
+        <span class="mail-subject" id="mailSubject">Tu primera factura está a 3 pasos 🚀</span>
+        <span class="mail-time">12:50</span>
+      </div>
+      <div class="mail-note">💌 Un correo de Cuadra para ayudarte a facturar tu primera factura.</div>
+    </div>
+
+    <div class="mail-detail hidden" id="mailDetail">
+      <div class="mail-detail-head">
+        <span class="mail-avatar">◧</span>
+        <div>
+          <div class="mail-detail-from"><b>Cuadra</b> <span class="mail-dim">&lt;hola@cuadra.app&gt;</span></div>
+          <div class="mail-dim">para mí ▾</div>
+        </div>
+        <span class="mail-time">12:50</span>
+      </div>
+      <div class="mail-detail-subject" id="mailDetailSubject">Tu primera factura está a 3 pasos 🚀</div>
+      <div class="mail-detail-body" id="mailDetailBody">
+        Hola María, ya tienes tu empresa lista. Ahora crea tu primer cliente y añade tus productos con su IVA: son los pasos que te separan de tu primera factura. Te lo dejamos en 3 pasos.
+      </div>
+      <button class="mail-cta" id="mailCta" onclick="App.ctaFromEmail()">Crear mi primer cliente →</button>
+      <div class="mail-confirm hidden" id="mailConfirm">
+        <b>✅ ¡Factura emitida!</b>
+        <span>El correo funcionó: completaste los pasos que te faltaban y ya estás facturando.</span>
+        <button class="btn btn-primary" onclick="App.setView('growth')">Ver cómo lo hizo el equipo →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 6 · WAR ROOM EN GOOGLE CHAT ============ -->
+<section class="scene scene--chat hidden" id="scene-chat">
+  <div class="chat-wrap">
+    <div class="chat-shell">
+      <aside class="chat-side">
+        <div class="chat-brand"><span class="brand-mark">◧</span> Cuadra<span class="chat-brand-sub">Growth</span></div>
+        <div class="chat-search">🔍 Buscar en Cuadra</div>
+        <div class="chat-col">
+          <div class="chat-col-label">Espacios</div>
+          <div class="chat-channel active"># growth-war-room</div>
+          <div class="chat-channel"># activation</div>
+          <div class="chat-channel"># a-b-testing</div>
+          <div class="chat-channel"># incidencias</div>
+        </div>
+        <div class="chat-col">
+          <div class="chat-col-label">Mensajes directos</div>
+          <div class="chat-dm">🟢 Laura Gómez<span>Growth Leader</span></div>
+          <div class="chat-dm">🤖 Cuadra IA<span>Bot</span></div>
+        </div>
+      </aside>
+
+      <main class="chat-main">
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <b># growth-war-room</b>
+            <span>War room diario · hoy, 31 oct 2026 · 3 miembros</span>
+          </div>
+          <button class="btn btn-ghost" onclick="App.go('warroom')">📊 Panel de datos</button>
+        </div>
+        <div class="chat-thread" id="chatThread"></div>
+        <div class="chat-composer">
+          <button class="chat-plus">+</button>
+          <input type="text" value="Escribe un mensaje en #growth-war-room" readonly />
+          <button class="chat-send">Enviar</button>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 7 · WAR ROOM (panel de datos) ============ -->
+<section class="scene scene--dark hidden" id="scene-warroom">
+  <div class="war-wrap">
+    <div class="war-head">
+      <h1>🚀 Motor de activación por etapa</h1>
+      <p class="war-sub">Inspirado en la metodología <b>Cuadra · activación por etapas</b> (Laura Gómez). <i>«IA detecta, produce y revisa. Plataformas ejecutan. Datos miden. Growth Leader aprueba lo sensible.»</i></p>
+      <div class="data-legend">
+        <span><span class="dl-dot real"></span><b style="color:#cbd5e1">REAL</b> · sale de los datos (CSV)</span>
+        <span><span class="dl-dot sim"></span><b style="color:#cbd5e1">SIMULADO / HIPÓTESIS</b> · marcado, no es dato medido</span>
+      </div>
+    </div>
+
+    <div class="war-grid">
+      <div class="war-card war-funnel">
+        <h3>Funnel real (jul–oct 2026)<span class="tag tag-real">real</span></h3>
+        <div id="warFunnel" class="funnel-bars"></div>
+      </div>
+
+      <div class="war-card war-mensual">
+        <h3>📈 NSM mes a mes · % que emitió su primera factura<span class="tag tag-real">real</span></h3>
+        <div class="mensual-chart" id="warMensual"></div>
+        <div class="mensual-legend" id="warMensualLegend"></div>
+        <div class="ajustes"><h4>⚙️ Qué ajustar</h4><ul id="warAjustes"></ul></div>
+      </div>
+
+      <div class="war-card">
+        <h3>4 correos · uno por etapa<span class="tag tag-real">real</span></h3>
+        <div id="warEmails" class="war-emails"></div>
+      </div>
+
+      <div class="war-card">
+        <h3>A/B continuo (decidido por «avanzó de etapa»)<span class="tag tag-sim">simulado</span></h3>
+        <div id="warAB" class="war-ab"></div>
+      </div>
+
+      <div class="war-card war-impact">
+        <h3>📈 Impacto de elegir A vs B en la NSM<span class="tag tag-sim">proyección</span></h3>
+        <div id="warABImpact"></div>
+      </div>
+
+      <div class="war-card">
+        <h3>Guardarraíles</h3>
+        <ul class="war-guards" id="warGuards"></ul>
+        <h4 style="margin-top:14px">🛡️ Métricas de protección</h4>
+        <ul class="war-guards" id="warGuardMetricas"></ul>
+      </div>
+    </div>
+
+    <div class="war-next" onclick="App.go('flujo')">Ver el flujo de IA y la medición →</div>
+  </div>
+</section>
+
+<!-- ============ ESCENA · EXPLORADOR INTERACTIVO ============ -->
+<section class="scene scene--dark hidden" id="scene-explorar">
+  <div class="war-wrap">
+    <div class="war-head">
+      <h1>Explorador interactivo</h1>
+      <p class="war-sub">Consulta un contacto, añade datos y simula escenarios. Todo se recalcula en tu navegador, no son números congelados.</p>
+    </div>
+
+    <div class="war-grid">
+      <div class="war-card">
+        <h3>🔎 Consultar por ID</h3>
+        <p class="card-sub">Introduce un <code>id_contacto</code> (p. ej. <b>C00074</b>) para ver etapa, score, diagnóstico y mensaje.</p>
+        <div class="lookup-bar">
+          <input id="lookupId" type="text" placeholder="C00074" />
+          <button class="btn btn-primary" onclick="App.lookup()">Buscar</button>
+        </div>
+        <div id="lookupResult" class="lookup-result"></div>
+      </div>
+
+      <div class="war-card">
+        <h3>➕ Añadir un contacto</h3>
+        <p class="card-sub">Nuevo registro → se añade al dataset y se recalcula el funnel y la conversión.</p>
+        <form class="add-form" onsubmit="return App.addContact(event)">
+          <div class="add-grid">
+            <input id="addNombre" type="text" placeholder="Nombre" required />
+            <select id="addCanal">
+              <option value="organico">Orgánico</option>
+              <option value="referido">Referido</option>
+              <option value="contador">Contador</option>
+              <option value="pago">Pago</option>
+            </select>
+            <select id="addSegmento">
+              <option value="autonomo">Autónomo</option>
+              <option value="pyme">Pyme</option>
+            </select>
+            <input id="addActividad" type="text" placeholder="Actividad (p. ej. fontanería)" />
+            <select id="addEtapa">
+              <option value="registro">Solo registro</option>
+              <option value="configuro_empresa">Configuró empresa</option>
+              <option value="creo_cliente">Creó cliente</option>
+            </select>
+            <button class="btn btn-green" type="submit">Añadir y recalcular</button>
+          </div>
+        </form>
+        <div id="addResult" class="lookup-result"></div>
+      </div>
+
+      <div class="war-card">
+        <h3>🧪 Simular escenario (what-if)</h3>
+        <p class="card-sub">¿Cuántos facturadores ganas si recuperas un % de los atascados?</p>
+        <div class="whatif">
+          <input type="range" id="whatifRate" min="0" max="50" value="10" step="1" oninput="App.whatIf()" />
+          <div class="whatif-label">Recuperar <b id="whatifPct">10%</b> de los atascados</div>
+        </div>
+        <div id="whatifResult" class="lookup-result"></div>
+      </div>
+
+      <div class="war-card">
+        <h3>📊 Indicadores (recalculados)</h3>
+        <div id="exploreMetrics" class="explore-metrics"></div>
+        <p class="card-sub" style="margin-top:10px">Estos números salen de computar el dataset en el navegador: si añades un contacto, cambian al instante.</p>
+      </div>
+    </div>
+
+    <div class="war-next" onclick="App.go('flujo')">Ver el flujo de IA y la medición →</div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 8 · FLUJO + MEDICIÓN ============ -->
+<section class="scene scene--dark hidden" id="scene-flujo">
+  <div class="war-wrap">
+    <div class="war-head">
+      <h1>El flujo de IA, de punta a punta</h1>
+      <p class="war-sub">Lo que hay detrás de la demo: detectar → diagnosticar → intervenir → medir.</p>
+    </div>
+
+    <div class="flow-pipeline">
+      <div class="flow-step"><span class="flow-n">1</span><b>Detectar</b><span>en qué etapa se queda cada usuario</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="flow-n">2</span><b>Diagnosticar</b><span>por qué (segmento, canal, días)</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="flow-n">3</span><b>Priorizar</b><span>score de riesgo + etapa</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="flow-n">4</span><b>Intervenir</b><span>email por etapa + ayuda</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><span class="flow-n">5</span><b>Medir</b><span>A/B + bootstrap</span></div>
+    </div>
+
+    <div class="war-grid">
+      <div class="war-card">
+        <h3>Conversión actual<span class="tag tag-real">real</span></h3>
+        <div id="flowMetric" class="flow-metric"></div>
+        <div id="flowDecision" class="flow-decision"></div>
+      </div>
+      <div class="war-card">
+        <h3>Impacto esperado<span class="tag tag-sim">hipótesis</span></h3>
+        <div id="flowImpact" class="flow-impact"></div>
+      </div>
+      <div class="war-card">
+        <h3>Tamaño de muestra (A/B)<span class="tag tag-real">fórmula</span></h3>
+        <div id="flowSample" class="flow-sample"></div>
+      </div>
+      <div class="war-card">
+        <h3>Cuándo intervenir<span class="tag tag-real">dato</span></h3>
+        <div id="flowTiming" class="flow-decision"></div>
+      </div>
+      <div class="war-card">
+        <h3>Cómo correrlo</h3>
+        <div class="flow-run">
+          <code>python3 run.py</code><span>flujo completo + reporte HTML</span>
+          <code>python3 server.py</code><span>esta demo web</span>
+          <a href="reporte_flujo.html" target="_blank">Abrir reporte_flujo.html →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="war-next" onclick="App.setView('user')">👤 Ver la vista del usuario →</div>
+    <div class="war-next" onclick="App.reset()">↺ Repetir la demo</div>
+  </div>
+</section>
+
+<!-- ============ TOUR DEL PRODUCTO (Cuadra "Empieza tu recorrido") ============ -->
+<div class="tour-overlay hidden" id="tourOverlay">
+  <div class="tour-modal">
+    <div class="tour-head">
+      <h3>¡Te damos la bienvenida a Cuadra!</h3>
+      <p>Explora con confianza esta solución en la nube: administra tu negocio, factura electrónicamente y cobra en línea. Ideal para pymes y autónomos.</p>
+    </div>
+    <div class="tour-body">
+      <div class="tour-step" id="tourStep"></div>
+      <div class="tour-dots" id="tourDots"></div>
+      <div class="tour-actions">
+        <button class="btn btn-ghost" onclick="App.closeTour()">Saltar</button>
+        <button class="btn btn-primary" id="tourNextBtn" onclick="App.tourNext()">Siguiente</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ LUCÍA (asistente de la landing) ============ -->
+<div class="lucia-launcher hidden" id="luciaLauncher" onclick="App.toggleLucia()">
+  <span class="lucia-avatar">🤖</span>
+  <span class="lucia-badge">1</span>
+</div>
+<div class="lucia-panel hidden" id="luciaPanel">
+  <div class="lucia-head">
+    <span class="lucia-avatar">🤖</span>
+    <div class="lucia-head-txt">
+      <b>Lucía</b>
+      <span>Asistente de Cuadra · en línea</span>
+    </div>
+    <button class="lucia-close" onclick="App.luciaClose()">✕</button>
+  </div>
+  <div class="lucia-body" id="luciaBody"></div>
+  <div class="lucia-opts" id="luciaOpts"></div>
+</div>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
