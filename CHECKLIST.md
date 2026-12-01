@@ -59,6 +59,6 @@
 
 ## Pendiente para entregar hoy
 
-1. [ ] **Desplegar en Netlify** (lo haces tú): ver `README.md` §"Desplegar la demo (URL)".
+1. [x] **Desplegar en Netlify**: `https://calm-cheesecake-4291d3.netlify.app` (versión actual verificada).
 2. [ ] **Grabar el video ≤5 min** (guion preparado).
-3. [ ] Reemplazar `TU_URL_DE_NETLIFY` en `README.md` por la URL real.
+3. [x] Reemplazar `TU_URL_DE_NETLIFY` en `README.md` por la URL real.

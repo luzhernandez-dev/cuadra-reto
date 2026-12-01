@@ -17,7 +17,7 @@ Anthropic si hay API key; si no, reglas deterministas que ya funcionan).
 
 ## 🚀 Probar la app desplegada (URL)
 
-> **URL de la demo:** `https://TU_URL_DE_NETLIFY.netlify.app` ← *(reemplazar por la URL real tras desplegar)*
+> **URL de la demo:** `https://calm-cheesecake-4291d3.netlify.app`
 
 La app desplegada es **100% estática y autocontenida**: el motor determinista corre **en tu
 navegador** (`web/engine.js`) sobre el dataset embebido (`web/data/cuadra.json`). No hay backend,
