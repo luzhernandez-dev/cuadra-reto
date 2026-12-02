@@ -72,7 +72,7 @@ Dos ideas que lo hacen funcionar:
 ## 5. Impacto esperado (hipótesis declarada, no dato medido)
 
 - Recuperar el **10%** de los 952 atascados → **+66 facturadores**, conversión 36,5% → **41,0%**.
-- ⚠️ Ajuste (revisión): 715 de los 952 atascados llevan **más de 30 días** y nadie factura después
+- ⚠️ Ajuste: 715 de los 952 atascados llevan **más de 30 días** y nadie factura después
   del día 8, así que "recuperar un 10% de los 952" **sobrestima** el impacto. El impacto realista se
   calcula sobre las **cohortes nuevas (~375 al mes) en sus primeros 7 días**, que es donde actúa el
   calendario D+1/D+3/D+7.

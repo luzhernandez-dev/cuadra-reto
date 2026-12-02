@@ -57,9 +57,9 @@
 - **P2 (futuro, documentado, no construido):** Supabase, LLM serverless en URL, auth Google,
   modelo predictivo, envío real.
 
-## F. Sugerencias de la revisión — estado
+## F. Mejoras incorporadas — estado
 
-| # | Sugerencia | Estado |
+| # | Mejora | Estado |
 |---|---|---|
 | 1 | Mostrar el efecto, no solo el problema (dashboard) | ✅ dashboard integrado (`dashboard.html`, 7 bloques, enlazado) |
 | 2 | Autonomía por ciclos (qué hace solo vs. llama a persona) | ✅ tabla en `ESTRATEGIA.md` §3b |

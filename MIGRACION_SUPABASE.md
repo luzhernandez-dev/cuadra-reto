@@ -180,7 +180,7 @@ export default async (req) => {
 
 ## Más fuentes de datos y tareas de la IA (propuesto, P2)
 
-### Fuentes de datos adicionales (sugerencia de revisión)
+### Fuentes de datos adicionales
 
 Hoy el agente usa CRM + eventos + pagos, así que sabe **en qué paso** se atascó cada persona pero no
 **por qué**. Para personalizar (no solo por segmento) y avisar a producto, se sumarán:
@@ -196,7 +196,7 @@ Hoy el agente usa CRM + eventos + pagos, así que sabe **en qué paso** se atasc
 ### Tareas de la IA pendientes de llevar a la demo
 
 La capa LLM ya hace **redactar**, **contestar** y **clasificar** (ver `engine/llm.py` y la escena
-"La IA en acción"). Quedan dos tareas de la sugerencia de revisión, propuestas (P2):
+"La IA en acción"). Quedan dos tareas adicionales, propuestas (P2):
 
 - **Proponer enfoques nuevos:** mirar qué ganó en cada segmento y qué dudas aparecen, y proponer el
   siguiente enfoque a probar.
