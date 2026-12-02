@@ -1,6 +1,6 @@
 # Cuadra · De registrarse a facturar
 
-Reto de **Growth IA** (Cuadra). Un flujo con IA, **end-to-end en Python**, que hace que más
+Reto de **Growth IA**. Un flujo con IA, **end-to-end en Python**, que hace que más
 personas lleguen a emitir su primera factura en **Cuadra** (software de facturación ficticio),
 y una forma de saber si funcionó.
 
@@ -85,7 +85,7 @@ python3 -m unittest discover -s tests -v
 ### Demo web (experiencia end-to-end)
 
 Además del flujo de consola, hay una **demo web interactiva** que simula la experiencia real del
-usuario y muestra el **motor de activación por etapa** (como lo haría Cuadra):
+usuario y muestra el **motor de activación por etapa**:
 
 ```bash
 python3 server.py           # arranca la demo en http://localhost:8000
@@ -124,7 +124,7 @@ La demo tiene **dos vistas** (interruptor de arriba):
   dentro de un enfoque** adaptado a su actividad, la **revisión automática** (verify_output), el envío y
   la **respuesta a una duda real, clasificada** («duda de IVA») que alimenta la matriz enfoque × segmento.
 
-La interfaz está **clonada de Cuadra España** (teal `#30ABA9`, tinta `#0F172A`, eyebrow gris `#64748B`) pero con el nombre **Cuadra**.
+La interfaz usa una paleta de SaaS de facturación (teal `#30ABA9`, tinta `#0F172A`, eyebrow gris `#64748B`) con el nombre **Cuadra**.
 
 La demo reutiliza **el mismo engine** (`engine/orchestrator.py`, `measure.py`, `activation.py`)
 que `run.py`, así que los números del war room son los reales del funnel (1.500 → 548 facturan).
@@ -239,7 +239,7 @@ ajenas o sin tuteo, y el orquestador cae al fallback determinista si no pasa la 
 
 ## Motor de activación por etapa (correos)
 
-Inspirado en la metodología **Cuadra · activación por etapas** (Laura Gómez): a cada usuario se le
+Inspirado en una metodología de **activación por etapas**: a cada usuario se le
 escribe **según la etapa del embudo donde se atascó, no según los días** desde que se registró.
 
 | etapa donde se atasca | correo | objetivo | usuarios |
@@ -249,7 +249,7 @@ escribe **según la etapa del embudo donde se atascó, no según los días** des
 | creo_cliente (no emitió) | `terminar` 🏁 | emitir su primera factura | 225 |
 | facturó y se durmió | `volver` 🔁 | volver a facturar | — |
 
-Reglas del motor (iguales a las de Cuadra):
+Reglas del motor:
 
 - Asunto y botón en **A/B** (3 variantes compiten). La ganadora se decide por la **métrica de
   negocio «avanzó de etapa»** (proxy rápido de la NSM); los **clics son solo leading indicator**,
@@ -324,4 +324,4 @@ timing (cuándo intervenir), simulación de impacto y plan de medición con tama
 
 ---
 
-*Reto de vacante Growth IA · Cuadra. Datos ficticios (julio–octubre 2026).*
+*Reto de vacante Growth IA. Datos ficticios (julio–octubre 2026).*

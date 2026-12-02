@@ -1,6 +1,6 @@
-/* Cuadra · demo de activación — identidad visual inspirada en Cuadra España */
+/* Cuadra · demo de activación — identidad visual de SaaS de facturación */
 :root {
-  /* Cuadra España palette (clonada de cuadra.dev/es) */
+  /* Paleta de SaaS de facturación (teal, tinta, gris) */
   --blue: #30ABA9;          /* teal principal: CTAs y acento de marca */
   --blue-dark: #2A9A98;     /* teal hover */
   --blue-deep: #14706E;     /* teal profundo (texto acento) */
@@ -105,7 +105,7 @@ a { color: var(--blue); text-decoration: none; }
 .g-desc { color: #4d5156; font-size: 14px; }
 .g-result.g-muted .g-title { color: #4d5156; }
 
-/* ============ LANDING (Cuadra España style) ============ */
+/* ============ LANDING ============ */
 .scene--landing { background: #fff; }
 .land-nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--slate-100); }
 .land-logo { font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 9px; color: var(--slate-900); }
@@ -183,7 +183,7 @@ a { color: var(--blue); text-decoration: none; }
 .site-footer a:hover { color: var(--blue); }
 .site-footer .footnote { max-width: 1080px; margin: 24px auto 0; padding-top: 16px; border-top: 1px solid var(--slate-200); font-size: 12px; color: var(--slate-400); text-align: center; }
 
-/* ============ PRODUCT TOUR overlay (Cuadra "Empieza tu recorrido") ============ */
+/* ============ PRODUCT TOUR overlay ============ */
 .tour-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(11,37,69,.55); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .tour-modal { background: #fff; border-radius: 16px; max-width: 520px; width: 100%; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.3); }
 .tour-head { background: var(--navy); color: #fff; padding: 22px 26px; }
@@ -199,7 +199,7 @@ a { color: var(--blue); text-decoration: none; }
 .tour-dots span.on { background: var(--blue); width: 22px; border-radius: 4px; }
 .tour-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 
-/* ============ HELP CENTER (Cuadra "Hola. ¿Cómo podemos ayudarte?") ============ */
+/* ============ HELP CENTER ============ */
 .help-hero { background: var(--navy); color: #fff; padding: 48px 32px; text-align: center; }
 .help-hero h2 { margin: 0 0 6px; font-size: 28px; }
 .help-hero p { margin: 0 0 20px; color: #cfe0f5; }
@@ -336,7 +336,7 @@ a { color: var(--blue); text-decoration: none; }
 .chat-composer input { flex: 1; border: 1px solid var(--slate-200); border-radius: 999px; padding: 10px 16px; font-size: 14px; color: var(--slate-500); background: #fff; }
 .chat-send { border: none; background: #1a73e8; color: #fff; border-radius: 999px; padding: 10px 20px; font-weight: 700; }
 
-/* ============ WAR ROOM / FLUJO (dark, Cuadra navy) ============ */
+/* ============ WAR ROOM / FLUJO (dark, navy) ============ */
 .scene--dark { background: radial-gradient(1200px 600px at 20% -10%, #1a3a66, var(--navy)); color: var(--text); }
 .war-wrap { max-width: 1080px; margin: 0 auto; padding: 46px 28px 70px; }
 .war-head h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: -.02em; }
@@ -606,7 +606,7 @@ a { color: var(--blue); text-decoration: none; }
 .em-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; font-size: 13px; color: var(--muted); }
 .em-row b { color: #e0e7f5; font-size: 15px; }
 
-/* ---------- formulario realista de cada paso (Cuadra España) ---------- */
+/* ---------- formulario realista de cada paso ---------- */
 .step-form { margin-top: 16px; background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius); padding: 20px; box-shadow: 0 2px 10px rgba(11,37,69,.05); }
 .sf-head { margin-bottom: 14px; }
 .sf-head b { display: block; font-size: 16px; color: var(--navy); }

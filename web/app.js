@@ -155,14 +155,14 @@
     renderInboxEmail();
   }
 
-  // ---------- formulario realista de cada paso (Cuadra España) ----------
+  // ---------- formulario realista de cada paso ----------
   var STEP_TITLE = {
     1: "Configura tu empresa",
     2: "Crea tu primer cliente",
     3: "Emite tu primera factura",
   };
   var STEP_HINT = {
-    1: "Igual que en Cuadra (Configuración > Empresa). Sin NIF y dirección fiscal no puedes emitir.",
+    1: "En Configuración > Empresa. Sin NIF y dirección fiscal no puedes emitir.",
     2: "Datos fiscales de tu cliente: los necesitas para que la factura sea válida.",
     3: "Elige el producto o servicio, su precio y el IVA. La numeración y el vencimiento los asigna Cuadra.",
   };
@@ -1045,7 +1045,7 @@
     if (el) el.scrollIntoView({ behavior: "smooth" });
   }
 
-  // ---------- tour del producto (Cuadra "Empieza tu recorrido") ----------
+  // ---------- tour del producto ----------
   var TOUR_STEPS = [
     { n: 1, t: "Configura tu empresa", d: "Completa tu NIF y dirección fiscal. Es el requisito para poder emitir facturas." },
     { n: 2, t: "Crea tu primer cliente", d: "Añade el nombre y los datos fiscales de tu cliente." },

@@ -29,7 +29,7 @@
 
 | Criterio | Estado | Dónde |
 |---|---|---|
-| Copy cálido estilo Cuadra | ✅ | `engine/activation.py` |
+| Copy cálido (tono cercano, tuteo) | ✅ | `engine/activation.py` |
 | Verificación de salida de la IA (`verify_output`) | ✅ | `engine/activation.py` + `tests` |
 | Guardarraíles de métricas (rebotes, spam, opt-out, frecuencia, volumen, bloqueo) | ✅ | `engine/activation.py` |
 | Regla de timing (cuándo intervenir) | ✅ | `engine/activation.py` + `measure.py` |
