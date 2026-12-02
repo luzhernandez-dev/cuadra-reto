@@ -140,3 +140,40 @@ Antes de escribir a clientes reales sigue faltando **consentimiento (RGPD)**, de
 4. Enviar intervenciones reales desde un ESP/CRM con consentimiento (RGPD), midiendo en `envios`.
 5. Modelo predictivo de propensión a facturar (p. ej. XGBoost) sustituyendo el `score` heurístico,
    con el determinista como *fallback*.
+
+## LLM en producción (Netlify Function + Gemini, clave en variable de entorno)
+
+La demo desplegada es estática, así que la clave del modelo **no debe ir en el navegador**. Para que la
+IA redacte/conteste/clasifique **de verdad en la URL** (no solo en `run.py` local), el patrón es el mismo
+que el de datos: una función serverless que guarda la clave y expone una API mínima.
+
+```
+navegador ──POST /api/ai──▶ Netlify Function ──▶ Gemini API (clave en NETLIFY env)
+                (JSON)          (netlify/functions/ai.mjs)
+```
+
+- La función recibe `{ tarea, entrada }` (`redactar` | `contestar` | `clasificar`), llama a Gemini con
+  `process.env.GEMINI_API_KEY` y devuelve el texto.
+- El frontend ya tiene el **fallback determinista** (la escena "La IA en acción" funciona sin clave);
+  si la función no responde (sin clave o sin desplegar), se usa el texto de reglas y nada se rompe.
+- La clave se guarda como variable de entorno en Netlify (Site settings → Environment variables), nunca
+  en el repo ni en `netlify.toml`.
+
+```js
+// netlify/functions/ai.mjs  (esquema)
+export default async (req) => {
+  const { tarea, entrada } = JSON.parse(req.body);
+  const key = process.env.GEMINI_API_KEY;          // nunca en el código
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent`,
+    { method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: entrada }] }] }) }
+  );
+  const data = await r.json();
+  return { statusCode: 200, body: data.candidates[0].content.parts[0].text };
+};
+```
+
+> Estado: **propuesto (P2)**. La capa de LLM agnóstica (`engine/llm.py`) ya soporta Gemini y el
+> fallback de reglas; falta solo desplegar la función y poner la clave. El mismo contrato (tarea +
+> entrada → texto) es el que usa el motor Python, así que es intercambiable.

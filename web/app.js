@@ -3,7 +3,7 @@
   "use strict";
 
   var USER_SCENES = ["google", "landing", "registro", "app", "inbox"];
-  var GROWTH_SCENES = ["chat", "warroom", "explorar", "flujo"];
+  var GROWTH_SCENES = ["chat", "warroom", "ia", "explorar", "flujo"];
   var ALL_SCENES = USER_SCENES.concat(GROWTH_SCENES);
   var EMAIL_FOR_STAGE = { registro: "entrar", configuro_empresa: "primera", creo_cliente: "terminar", emitio_primera_factura: "volver" };
   var SUB_DEFAULT = {
@@ -361,6 +361,7 @@
         renderFlujo();
         renderMensual();
         renderExplorer();
+        renderIA();
       })
       .catch(function (err) {
         show("loadState", false);
@@ -770,6 +771,207 @@
       ' (hoy ' + r.conv_factura + '%).</div>';
   }
 
+  // ---------- la IA en acción (se ve correr: detectar → redactar → revisar → enviar → contestar → aprender) ----------
+  var IA_PERSONA = {
+    nombre: "María Fernández", corto: "María",
+    email: "maria@tallerluces.es",
+    actividad: "instalación de iluminación",
+    segmento: "autónomo orgánico",
+    paso: "crear su primer cliente",
+  };
+
+  var IA_QUEUE = [
+    { n: "María Fernández", seg: "Autónomo orgánico", paso: "Crear cliente", dia: "Día 3 · refuerzo", canal: "Correo", enf: "Ayuda IVA", por: "Ganador en su segmento", envia: true },
+    { n: "Jorge Ramos", seg: "Pyme referido", paso: "Emitir factura", dia: "Día 1", canal: "Correo", enf: "Paso a paso", por: "Ganador en su segmento", envia: true },
+    { n: "Ana Beltrán", seg: "Autónomo contador", paso: "Configurar empresa", dia: "Día 7 · último", canal: "Contador", enf: "—", por: "Ya recibió 2 correos sin avanzar", envia: true },
+    { n: "Luis Ortega", seg: "Pyme orgánica", paso: "Crear cliente", dia: "—", canal: "No se envía", enf: "—", por: "Recibió un correo hace 3 días (límite de 5)", envia: false },
+  ];
+
+  function iaGapCount(emailKey) {
+    if (!state.flow || !state.flow.gaps) return null;
+    var g = state.flow.gaps.filter(function (x) { return x.email === emailKey; })[0];
+    return g ? g.atascados : null;
+  }
+  function iaAyudaIva() {
+    var a = state.data && state.data.ayudas && state.data.ayudas.creo_cliente;
+    return (a && a[0]) || "Configurar el IVA de tus productos";
+  }
+
+  function iaQueueTable(sent) {
+    var rows = IA_QUEUE.map(function (q) {
+      var estado;
+      if (sent && q.envia) estado = '<td class="ia-q-why" style="color:#5be3b3;font-weight:700">✓ enviado</td>';
+      else if (sent && !q.envia) estado = '<td class="ia-q-why">⏸ no (límite de 5 días)</td>';
+      else estado = '<td class="ia-q-why">' + esc(q.por) + '</td>';
+      var canalPill = q.canal === "No se envía"
+        ? '<span class="ia-pill ia-pill-channel" style="opacity:.5">No se envía</span>'
+        : '<span class="ia-pill ia-pill-channel">' + esc(q.canal) + '</span>';
+      return '<tr' + (sent && q.envia ? ' class="ia-q-sent"' : '') + '>' +
+        '<td class="ia-q-name">' + esc(q.n) + '</td>' +
+        '<td>' + esc(q.seg) + '</td>' +
+        '<td>' + esc(q.paso) + '</td>' +
+        '<td><span class="ia-pill ia-pill-day">' + esc(q.dia) + '</span></td>' +
+        '<td>' + canalPill + '</td>' +
+        '<td>' + esc(q.enf) + '</td>' +
+        estado +
+        '</tr>';
+    }).join("");
+    return '<p class="ia-title">📋 Cola de envío · lote de hoy (12:50) <span class="tag tag-sim">simulado</span></p>' +
+      '<table class="ia-queue"><thead><tr>' +
+      '<th>Persona</th><th>Segmento</th><th>Paso</th><th>Calendario</th><th>Canal</th><th>Enfoque</th><th>Por qué</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<p class="ia-note">Se ven las reglas aplicadas: calendario (días 1, 3 y 7), límite de 1 correo cada 5 días y enfoque por segmento. Quien no recibe nada también aparece, y por qué.</p>';
+  }
+
+  function iaEmailDraft() {
+    return '<p class="ia-title">✍️ Borrador redactado por la IA para ' + esc(IA_PERSONA.nombre) + ' <span class="ia-pill ia-pill-channel">Enfoque · Ayuda IVA</span> <span class="tag tag-sim">redactado</span></p>' +
+      '<div class="ia-email">' +
+        '<div class="ia-email-head"><span class="ia-e-subject">María, el IVA de tu instalación, resuelto en 2 minutos</span></div>' +
+        '<div class="ia-email-body">' +
+          '<p>Hola ' + esc(IA_PERSONA.corto) + ',</p>' +
+          '<p>Veo que dejaste tu empresa lista pero aún no has creado tu primer cliente. Te ayudo con lo que suele frenar a los autónomos de instalaciones como tú: <b>el IVA</b>.</p>' +
+          '<p>Para una ' + esc(IA_PERSONA.actividad) + ' aplica el <b>IVA general del 21 %</b>. Al crear el cliente solo necesitas su nombre y su NIF; el IVA lo eliges al añadir el servicio y Cuadra calcula el total por ti.</p>' +
+          '<span class="ia-email-cta">Crear mi primer cliente →</span>' +
+          '<div class="ia-email-help">📚 <div><b>Del Centro de Ayuda · ' + esc(iaAyudaIva()) + '</b><br><span>Elige el tipo de IVA (21 %, 10 %, 4 % o exento) al crear el servicio. El total se calcula solo.</span></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="ia-note">Mismo enfoque «Ayuda IVA», pero suena distinto para una academia que para un fontanero: la IA adapta el ejemplo a la actividad, no es la plantilla genérica.</p>';
+  }
+
+  function iaRules() {
+    var reglas = (state.data && state.data.reglas_marca) || [
+      "Tuteo, tono cercano y práctico.",
+      "Sin lenguaje ERP ni tecnicismos.",
+      "Sin urgencia falsa ni multas.",
+      "Siempre un CTA concreto del siguiente paso.",
+    ];
+    var rows = reglas.map(function (r) {
+      return '<div class="ia-rule"><span class="ia-rule-ok">✓</span><span>' + esc(r) + '</span></div>';
+    }).join("");
+    rows += '<div class="ia-rule"><span class="ia-rule-ok">✓</span><span>CTA al paso exacto (crear cliente) y artículo del Centro de Ayuda enlazado.</span></div>';
+    rows += '<div class="ia-rule"><span class="ia-rule-ok">✓</span><span>Guardarraíles: ≤15 envíos/día · 1 cada 5 días · rebotes bloqueados.</span></div>';
+    return '<p class="ia-title">🔎 Revisión automática (verify_output) <span class="tag tag-sim">reglas</span></p>' +
+      '<div class="ia-rules">' + rows + '</div>' +
+      '<p class="ia-note">La IA revisa su propio texto antes de enviarlo. Si un borrador falla dos veces seguidas, se escala a una persona. Las reglas las fija el equipo, no el modelo.</p>';
+  }
+
+  function iaConvo() {
+    return '<p class="ia-title">💬 María contesta — y la IA responde y clasifica <span class="tag tag-sim">simulado</span></p>' +
+      '<div class="ia-convo">' +
+        '<div class="ia-bubble ia-bubble-user"><div class="ia-bubble-who">' + esc(IA_PERSONA.nombre) + ' · ' + esc(IA_PERSONA.email) + '</div>¿Tengo que ponerle IVA a mis clientes? No sé si a una instalación de iluminación le toca el 21&nbsp;%.</div>' +
+        '<div class="ia-classify">La IA clasifica el «por qué» del atasco → <span class="ia-chip">🏷️ duda de IVA</span></div>' +
+        '<div class="ia-bubble ia-bubble-ai"><div class="ia-bubble-who">🤖 Cuadra IA</div>¡Buena pregunta, ' + esc(IA_PERSONA.corto) + '! Sí, para una instalación de iluminación aplica el <b>IVA general del 21&nbsp;%</b>. Aquí te lo explico paso a paso → <b>Configurar el IVA de tus productos</b>. Y te dejo el enlace directo para crear tu cliente y continuar.</div>' +
+      '</div>' +
+      '<p class="ia-note">Si la IA no supiera resolverlo, pasaría la conversación a una persona. Si respondiera «no me interesa», dejaría de escribirle. Cada respuesta se guarda como dato.</p>';
+  }
+
+  function iaMatrix() {
+    var cell = function (v, win) { return '<td' + (win ? ' class="ia-cell-win"' : '') + '>' + (win ? '<b>' + v + '</b>' : v) + '</td>'; };
+    return '<p class="ia-title">🧠 La clasificación alimenta la matriz enfoque × segmento <span class="tag tag-sim">aprendizaje</span></p>' +
+      '<table class="ia-matrix"><thead><tr><th>Segmento</th><th>Beneficio</th><th>Paso a paso</th><th>Ayuda IVA</th></tr></thead><tbody>' +
+      '<tr><td class="ia-m-row">Autónomo orgánico</td>' + cell("22%") + cell("31%") + cell("58%", true) + '</tr>' +
+      '<tr><td class="ia-m-row">Pyme orgánica</td>' + cell("41%") + cell("39%") + cell("26%") + '</tr>' +
+      '<tr><td class="ia-m-row">Autónomo contador</td>' + cell("47%") + cell("28%") + cell("33%") + '</tr>' +
+      '<tr><td class="ia-m-row">Pyme referido</td>' + cell("44%") + cell("52%", true) + cell("25%") + '</tr>' +
+      '</tbody></table>' +
+      '<p class="ia-note">% de avance de etapa por enfoque y segmento (simulado). El agente aprende qué enfoque funciona con quién y declara ganador por segmento, sin romper la medición.</p>';
+  }
+
+  var IA_STEPS = [
+    { key: "detectar", emoji: "🔍", label: "Detectar",
+      log: function () { return [
+        { who: "ia", text: "Escaneo los eventos y reconstruyo la etapa máxima de cada usuario: registro → empresa → cliente → factura." },
+        { who: "ia", text: "Hay " + (iaGapCount("primera") || 427) + " usuarios atascados en «crear cliente», la fuga mayor. Aplico el calendario (días 1, 3 y 7) y los límites." },
+        { who: "ia", text: "Hoy toca un lote de 3 envíos a las 12:50. Luis queda fuera: recibió un correo hace 3 días." },
+      ]; },
+      artifact: function () { return iaQueueTable(false); } },
+
+    { key: "redactar", emoji: "✍️", label: "Redactar",
+      log: function () { return [
+        { who: "ia", text: "Para " + IA_PERSONA.corto + " elijo el enfoque «Ayuda IVA»: es el ganador en su segmento (" + IA_PERSONA.segmento + ")." },
+        { who: "ia", text: "Adapto el texto a su actividad (" + IA_PERSONA.actividad + "), no le mando la plantilla genérica: le hablo del IVA 21 % que aplica a sus servicios." },
+        { who: "ia", text: "El CTA apunta al paso exacto: «Crear mi primer cliente»." },
+      ]; },
+      artifact: function () { return iaEmailDraft(); } },
+
+    { key: "revisar", emoji: "🔎", label: "Revisar",
+      log: function () { return [
+        { who: "ia", text: "verify_output(): paso el borrador por las reglas de marca y los guardarraíles antes de enviar." },
+        { who: "ia", text: "Pasa todo a la primera. Si fallara dos veces seguidas, escalaría a una persona." },
+      ]; },
+      artifact: function () { return iaRules(); } },
+
+    { key: "enviar", emoji: "🚀", label: "Enviar",
+      log: function () { return [
+        { who: "ia", text: "La plataforma envía (yo no decido a quién: eso es la regla). El lote de las 12:50 sale." },
+        { who: "sistema", text: "María ✓ · Jorge ✓ · Ana ✓ (aviso al contador) · Luis ⏸ (límite de 5 días)." },
+      ]; },
+      artifact: function () { return iaQueueTable(true); } },
+
+    { key: "contestar", emoji: "💬", label: "Contestar",
+      log: function () { return [
+        { who: "user", text: "«¿Tengo que ponerle IVA a mis clientes? No sé si a una instalación le toca el 21 %.»" },
+        { who: "ia", text: "Entiendo la duda y la clasifico: «duda de IVA»." },
+        { who: "ia", text: "Respondo con el artículo del Centro de Ayuda y el enlace al paso exacto." },
+      ]; },
+      artifact: function () { return iaConvo(); } },
+
+    { key: "aprender", emoji: "🧠", label: "Aprender",
+      log: function () { return [
+        { who: "ia", text: "Guardo la respuesta como el «por qué» de este atasco: ahora sé por qué " + IA_PERSONA.corto + " se quedó, no solo dónde." },
+        { who: "ia", text: "Actualizo la matriz enfoque × segmento: «Ayuda IVA» refuerza su posición de ganador en autónomo orgánico." },
+      ]; },
+      artifact: function () { return iaMatrix(); } },
+  ];
+
+  function renderIA() {
+    if (!$("iaStepper")) return;
+    state.iaStep = Math.min(Math.max(state.iaStep || 0, 0), IA_STEPS.length - 1);
+
+    // stepper
+    var shtml = "";
+    IA_STEPS.forEach(function (s, i) {
+      var cls = i < state.iaStep ? "done" : (i === state.iaStep ? "current" : "future");
+      shtml += '<div class="ia-step ' + cls + '" onclick="App.iaGo(' + i + ')">' +
+        '<span class="ia-step-n">' + s.emoji + '</span>' + s.label + '</div>';
+    });
+    $("iaStepper").innerHTML = shtml;
+
+    // log acumulado
+    var lhtml = "";
+    for (var i = 0; i <= state.iaStep; i++) {
+      var step = IA_STEPS[i];
+      step.log().forEach(function (line) {
+        var who, ico;
+        if (line.who === "user") { who = "María"; ico = "👩"; }
+        else if (line.who === "sistema") { who = "Plataforma"; ico = "⚙️"; }
+        else { who = "Cuadra IA"; ico = "🤖"; }
+        var whoCls = line.who === "user" ? "ia-log-user" : "";
+        lhtml += '<div class="ia-log-line"><span class="ia-log-ico">' + ico + '</span>' +
+          '<span class="ia-log-who ' + whoCls + '">' + who + ':</span>' +
+          '<span>' + line.text + '</span></div>';
+      });
+    }
+    lhtml += '<div class="ia-log-line ia-log-caret"><span class="ia-log-ico">🤖</span><span class="ia-log-who">Cuadra IA:</span><span></span></div>';
+    $("iaLog").innerHTML = lhtml;
+    $("iaLog").scrollTop = $("iaLog").scrollHeight;
+
+    // artifact del paso actual
+    $("iaArtifact").innerHTML = IA_STEPS[state.iaStep].artifact();
+
+    // barra
+    $("iaProgress").textContent = "Paso " + (state.iaStep + 1) + " de " + IA_STEPS.length;
+    $("iaNextBtn").textContent = state.iaStep >= IA_STEPS.length - 1 ? "✓ Completado" : "▶ Siguiente";
+  }
+
+  function iaNext() {
+    if (state.iaStep >= IA_STEPS.length - 1) return;
+    state.iaStep++;
+    renderIA();
+  }
+  function iaGo(n) { state.iaStep = n; renderIA(); }
+  function iaReset() { state.iaStep = 0; renderIA(); }
+
   // ---------- Lucía (asistente de la landing) ----------
   var LUCIA_SCRIPT = {
     hola: { text: "¡Hola, soy Lucía! 👋 Tu asistente de Cuadra. ¿Te ayudo a facturar tu primera factura en 3 pasos?", opts: [
@@ -955,6 +1157,9 @@
     lookup: lookup,
     addContact: addContact,
     whatIf: whatIf,
+    iaNext: iaNext,
+    iaGo: iaGo,
+    iaReset: iaReset,
     retryLoad: retryLoad,
     reset: reset,
   };

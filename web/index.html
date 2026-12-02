@@ -412,6 +412,7 @@
       <h1>🚀 Motor de activación por etapa</h1>
       <p class="war-sub">Inspirado en la metodología <b>Cuadra · activación por etapas</b> (Laura Gómez). <i>«IA detecta, produce y revisa. Plataformas ejecutan. Datos miden. Growth Leader aprueba lo sensible.»</i></p>
       <a class="war-dash-link" href="dashboard.html" target="_blank" rel="noopener">📊 ¿Funcionó el experimento? → dashboard con veredicto y evolución</a>
+      <a class="war-dash-link war-dash-link--ai" onclick="App.go('ia')">🤖 Ver la IA en acción (detectar → redactar → contestar) →</a>
       <div class="data-legend">
         <span><span class="dl-dot real"></span><b style="color:#cbd5e1">REAL</b> · sale de los datos (CSV)</span>
         <span><span class="dl-dot sim"></span><b style="color:#cbd5e1">SIMULADO / HIPÓTESIS</b> · marcado, no es dato medido</span>
@@ -574,8 +575,36 @@
       </div>
     </div>
 
+    <div class="war-next" onclick="App.go('ia')">🤖 Ver la IA en acción (redactar → contestar → clasificar) →</div>
     <div class="war-next" onclick="App.setView('user')">👤 Ver la vista del usuario →</div>
     <div class="war-next" onclick="App.reset()">↺ Repetir la demo</div>
+  </div>
+</section>
+
+<!-- ============ ESCENA 9 · LA IA EN ACCIÓN (se ve correr) ============ -->
+<section class="scene scene--dark hidden" id="scene-ia">
+  <div class="war-wrap">
+    <div class="war-head">
+      <h1>🤖 La IA en acción</h1>
+      <p class="war-sub">No son plantillas fijas: la IA <b>detecta</b> a quién escribir, <b>redacta</b> dentro de un enfoque adaptado a cada actividad, <b>revisa</b> su propio texto, <b>envía</b> y, si le contestan, <b>entiende la duda, la clasifica y responde</b>. Aquí se ve correr con una persona concreta del dataset.</p>
+      <div class="data-legend">
+        <span><span class="dl-dot real"></span><b style="color:#cbd5e1">PERSONA REAL</b> · sale de los datos (CSV)</span>
+        <span><span class="dl-dot sim"></span><b style="color:#cbd5e1">REDACTADO / SIMULADO</b> · el texto de la IA (con Gemini en producción, ver README)</span>
+      </div>
+    </div>
+
+    <div class="ia-stepper" id="iaStepper"></div>
+
+    <div class="ia-playbar">
+      <button class="btn btn-primary" id="iaNextBtn" onclick="App.iaNext()">▶ Siguiente</button>
+      <button class="btn btn-ghost" onclick="App.iaReset()">↺ Reiniciar</button>
+      <span class="ia-progress" id="iaProgress"></span>
+    </div>
+
+    <div class="ia-log" id="iaLog"></div>
+    <div class="ia-artifact" id="iaArtifact"></div>
+
+    <div class="war-next" onclick="App.go('warroom')">← Volver al panel de datos</div>
   </div>
 </section>
 

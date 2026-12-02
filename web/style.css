@@ -475,6 +475,69 @@ a { color: var(--blue); text-decoration: none; }
 .flow-run span { font-size: 12px; color: var(--muted); }
 .flow-run a { color: #aecbeb; font-size: 13px; margin-top: 4px; }
 
+/* ============ LA IA EN ACCIÓN ============ */
+.war-dash-link--ai { background: rgba(48,171,169,.12); border-color: #30ABA9; color: #7ee2d4; cursor: pointer; }
+.war-dash-link--ai:hover { background: rgba(48,171,169,.22); color: #ffffff; }
+.ia-stepper { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 26px; }
+.ia-step { flex: 1; min-width: 108px; text-align: center; padding: 12px 8px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); font-size: 12px; color: var(--muted); cursor: pointer; transition: all .15s; }
+.ia-step .ia-step-n { display: block; font-size: 20px; margin-bottom: 4px; }
+.ia-step.done { border-color: var(--green); color: #cbd5e1; }
+.ia-step.done .ia-step-n { filter: none; }
+.ia-step.current { border-color: var(--green); background: rgba(0,168,112,.10); color: #fff; box-shadow: 0 0 0 1px var(--green); }
+.ia-step.future { opacity: .45; }
+.ia-playbar { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ia-progress { font-size: 13px; color: var(--muted); }
+.ia-log { margin-top: 20px; background: #0a1220; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; line-height: 1.6; color: #d7e3f4; max-height: 300px; overflow-y: auto; }
+.ia-log-line { display: flex; gap: 10px; padding: 4px 0; }
+.ia-log-line .ia-log-ico { flex-shrink: 0; }
+.ia-log-line .ia-log-who { color: #6fd3c2; font-weight: 700; flex-shrink: 0; }
+.ia-log-line .ia-log-who.ia-log-user { color: #f6b26b; }
+.ia-log-caret::after { content: "▌"; animation: iablink 1s steps(1) infinite; }
+@keyframes iablink { 50% { opacity: 0; } }
+.ia-artifact { margin-top: 16px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.ia-title { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.ia-title .tag { margin-left: auto; }
+.ia-queue { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ia-queue th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.ia-queue td { padding: 10px; border-bottom: 1px solid var(--border); color: #cbd5e1; vertical-align: top; }
+.ia-queue tr:last-child td { border-bottom: none; }
+.ia-queue .ia-q-name { color: #fff; font-weight: 700; }
+.ia-queue .ia-q-skip { color: var(--muted); font-style: italic; }
+.ia-queue .ia-q-sent { background: rgba(0,168,112,.14); }
+.ia-queue .ia-q-sent td { color: #e0f7f0; }
+.ia-queue .ia-q-why { color: var(--muted); max-width: 220px; }
+.ia-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.ia-pill-channel { background: rgba(48,171,169,.18); color: #7ee2d4; }
+.ia-pill-day { background: rgba(246,178,107,.16); color: #f6b26b; }
+.ia-email { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.ia-email-head { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ia-email-head .ia-e-subject { color: #fff; font-weight: 700; }
+.ia-email-head .ia-e-approach { flex-shrink: 0; }
+.ia-email-body { padding: 16px; font-size: 13.5px; color: #cbd5e1; line-height: 1.6; }
+.ia-email-body p { margin: 0 0 10px; }
+.ia-email-cta { display: inline-block; margin-top: 6px; background: var(--green); color: #fff; border-radius: 8px; padding: 10px 18px; font-weight: 700; font-size: 14px; }
+.ia-email-help { margin-top: 14px; padding: 12px 14px; border-radius: 9px; background: var(--card2); border: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: var(--muted); }
+.ia-email-help b { color: #e0e7f5; }
+.ia-rules { display: flex; flex-direction: column; gap: 8px; }
+.ia-rule { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #cbd5e1; padding: 9px 12px; background: var(--card2); border-radius: 8px; }
+.ia-rule .ia-rule-ok { color: var(--green); font-weight: 800; }
+.ia-rule span:last-child { color: var(--muted); font-size: 12px; }
+.ia-convo { display: flex; flex-direction: column; gap: 12px; }
+.ia-bubble { max-width: 82%; border-radius: 12px; padding: 12px 15px; font-size: 13.5px; line-height: 1.55; }
+.ia-bubble-user { align-self: flex-start; background: var(--card2); border: 1px solid var(--border); color: #e0e7f5; border-bottom-left-radius: 3px; }
+.ia-bubble-user .ia-bubble-who { color: #f6b26b; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+.ia-bubble-ai { align-self: flex-end; background: rgba(0,168,112,.12); border: 1px solid var(--green); color: #e0f7f0; border-bottom-right-radius: 3px; }
+.ia-bubble-ai .ia-bubble-who { color: #6fd3c2; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+.ia-classify { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.ia-chip { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(251,191,36,.16); color: #fbbf24; border: 1px solid rgba(251,191,36,.4); }
+.ia-matrix { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ia-matrix th, .ia-matrix td { padding: 10px; border: 1px solid var(--border); text-align: center; color: #cbd5e1; }
+.ia-matrix th { background: var(--card2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .3px; }
+.ia-matrix td.ia-cell-win { background: rgba(0,168,112,.16); border-color: var(--green); }
+.ia-matrix td.ia-cell-win b { color: #5be3b3; }
+.ia-matrix .ia-m-row { text-align: left; color: #fff; font-weight: 700; }
+.ia-note { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
 /* ============ LUCÍA (asistente de la landing) ============ */
 .lucia-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 80; width: 60px; height: 60px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 8px 24px rgba(48,171,169,.45); cursor: pointer; transition: transform .15s; }
 .lucia-launcher:hover { transform: translateY(-2px); }

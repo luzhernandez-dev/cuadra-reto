@@ -67,8 +67,10 @@ python3 run.py --json      # además guarda reporte_flujo.json
 
 > El script se puede correr desde cualquier carpeta (usa rutas relativas a su propia ubicación).
 >
-> Opcional (IA real): `export OPENAI_API_KEY=...` o `export ANTHROPIC_API_KEY=...` y el LLM
-> redactará los diagnósticos y mensajes. Sin clave, usa plantillas deterministas (el flujo corre igual).
+> Opcional (IA real): `export GEMINI_API_KEY=...` (recomendado, capa gratuita de Google AI Studio en
+> https://aistudio.google.com/apikey) y el LLM **redactará, clasificará y contestará** de verdad —ver
+> la sección `[6] LA IA CONTESTA Y CLASIFICA` de `run.py`—. También vale `OPENAI_API_KEY` o
+> `ANTHROPIC_API_KEY`. Sin clave, usa plantillas deterministas (el flujo corre igual).
 > Véase `.env.example` (nunca subas claves reales al repo).
 
 ### Tests
@@ -99,7 +101,8 @@ Google (buscar "software facturación autónomos")
   → el CTA del correo te lleva justo al paso que falta (abre el formulario exacto)
   → war room en Google Chat: cómo el equipo detecta, produce y aprueba ese correo
   → panel de datos: funnel, A/B y el impacto de elegir A vs B (+181 avances ≈ +129 facturadores → 45,1%)
-  → explorador interactivo: consultar por ID, añadir datos, what-if
+  → la IA en acción: se ve correr (detectar → redactar → revisar → enviar → contestar → clasificar)
+   → explorador interactivo: consultar por ID, añadir datos, what-if
   → el flujo de IA + medición
 ```
 
@@ -116,6 +119,10 @@ La demo tiene **dos vistas** (interruptor de arriba):
   ≈ +129 facturadores, conversión 36,5% → 45,1%), además del bloque **"qué ajustar"**. Desde el war
   room hay un enlace al **dashboard del experimento** (`dashboard.html`): responde "¿funcionó?" con
   veredicto automático, IC 95%, evolución por semana y escenarios (funciona / sin efecto / empeora).
+  Y la escena **"La IA en acción"** (`ia`) muestra el agente operando de punta a punta con una persona
+  concreta: la **cola de envíos del día** (quién recibe, por qué y quién no), el **borrador redactado
+  dentro de un enfoque** adaptado a su actividad, la **revisión automática** (verify_output), el envío y
+  la **respuesta a una duda real, clasificada** («duda de IVA») que alimenta la matriz enfoque × segmento.
 
 La interfaz está **clonada de Cuadra España** (teal `#30ABA9`, tinta `#0F172A`, eyebrow gris `#64748B`) pero con el nombre **Cuadra**.
 
@@ -151,7 +158,7 @@ reto-cuadra/
 │   └── data/cuadra.json    # dataset embebido (generado por build_static.py)
 ├── engine/
 │   ├── knowledge.py        # carga ayudas/ y notas/ como base de conocimiento
-│   ├── llm.py              # capa de LLM agnóstica (OpenAI/Anthropic) + fallback de reglas
+│   ├── llm.py              # capa de LLM agnóstica (OpenAI/Anthropic/Gemini) + fallback de reglas
 │   ├── orchestrator.py     # ingesta → detección → priorización → diagnóstico → intervención
 │   ├── measure.py          # bootstrap del funnel + escenarios de impacto + tamaño de muestra
 │   ├── activation.py       # motor de activación por etapa: correos, A/B y guardarraíles
@@ -207,8 +214,9 @@ El artículo de ayuda 01 lo confirma: *"sin esos datos, Cuadra no te deja emitir
 6. **Impacto** — escenarios de recuperación (10/20/30%) con la conversión resultante y MRR.
 7. **Medición** — IC 95% por bootstrap del funnel + tamaño de muestra del A/B.
 
-**Capa LLM agnóstica** (`engine/llm.py`): redacta diagnóstico y mensaje si hay clave; si no,
-cae a plantillas deterministas. El flujo corre siempre.
+**Capa LLM agnóstica** (`engine/llm.py`): redacta, **clasifica la respuesta del usuario** y
+**contesta** si hay clave (Gemini recomendado, capa gratuita); si no, cae a plantillas deterministas.
+El flujo corre siempre.
 
 ### Dónde entra la IA (y dónde no)
 
@@ -296,8 +304,10 @@ timing (cuándo intervenir), simulación de impacto y plan de medición con tama
 - **Modelo predictivo entrenado** (propensión a facturar): el scoring es heurístico, no ML.
 - **Medición en producción**: el A/B está diseñado y simulado, no ejecutado con tráfico vivo.
 - **LLM en la app desplegada**: en la URL corre el motor determinista (mismo comportamiento sin
-  clave) + la narrativa del war room; el LLM se demuestra en `run.py` local con
-  `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`. Correr el LLM en el navegador expondría la clave.
+  clave) + la escena "La IA en acción" (redactar → revisar → contestar → clasificar, en narrativa);
+  el LLM **real** se demuestra en `run.py` local con `GEMINI_API_KEY` (o OpenAI/Anthropic) y se puede
+  llevar a la URL con una Netlify Function + la clave como variable de entorno (documentado en
+  `MIGRACION_SUPABASE.md`). Correr el LLM en el navegador expondría la clave.
 - **Privacidad y consentimiento**: el flujo no gestiona opt-in/opt-out ni bases legales de contacto
   (RGPD). Para clientes reales habría que integrar el consentimiento antes de escribir a nadie.
 - La tasa de recuperación de los escenarios es una **hipótesis declarada**, no un dato medido.
