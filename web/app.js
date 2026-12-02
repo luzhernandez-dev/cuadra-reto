@@ -781,7 +781,7 @@
   };
 
   var IA_QUEUE = [
-    { n: "María Fernández", seg: "Autónomo orgánico", paso: "Crear cliente", dia: "Día 3 · refuerzo", canal: "Correo", enf: "Ayuda IVA", por: "Ganador en su segmento", envia: true },
+    { n: "María Fernández", seg: "Autónomo orgánico", paso: "Crear cliente", dia: "Día 3 · refuerzo", canal: "WhatsApp", enf: "Ayuda IVA", por: "Ganador en su segmento", envia: true },
     { n: "Jorge Ramos", seg: "Pyme referido", paso: "Emitir factura", dia: "Día 1", canal: "Correo", enf: "Paso a paso", por: "Ganador en su segmento", envia: true },
     { n: "Ana Beltrán", seg: "Autónomo contador", paso: "Configurar empresa", dia: "Día 7 · último", canal: "Contador", enf: "—", por: "Ya recibió 2 correos sin avanzar", envia: true },
     { n: "Luis Ortega", seg: "Pyme orgánica", paso: "Crear cliente", dia: "—", canal: "No se envía", enf: "—", por: "Recibió un correo hace 3 días (límite de 5)", envia: false },
@@ -805,7 +805,9 @@
       else estado = '<td class="ia-q-why">' + esc(q.por) + '</td>';
       var canalPill = q.canal === "No se envía"
         ? '<span class="ia-pill ia-pill-channel" style="opacity:.5">No se envía</span>'
-        : '<span class="ia-pill ia-pill-channel">' + esc(q.canal) + '</span>';
+        : q.canal === "WhatsApp"
+          ? '<span class="ia-pill ia-pill-whatsapp">' + esc(q.canal) + '</span>'
+          : '<span class="ia-pill ia-pill-channel">' + esc(q.canal) + '</span>';
       return '<tr' + (sent && q.envia ? ' class="ia-q-sent"' : '') + '>' +
         '<td class="ia-q-name">' + esc(q.n) + '</td>' +
         '<td>' + esc(q.seg) + '</td>' +

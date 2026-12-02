@@ -508,6 +508,7 @@ a { color: var(--blue); text-decoration: none; }
 .ia-queue .ia-q-why { color: var(--muted); max-width: 220px; }
 .ia-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .ia-pill-channel { background: rgba(48,171,169,.18); color: #7ee2d4; }
+.ia-pill-whatsapp { background: rgba(37,211,102,.18); color: #25d366; }
 .ia-pill-day { background: rgba(246,178,107,.16); color: #f6b26b; }
 .ia-email { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .ia-email-head { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
