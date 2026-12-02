@@ -98,7 +98,7 @@ Google (buscar "software facturación autónomos")
   → bandeja: te llega el correo de activación (con artículo del Centro de Ayuda)
   → el CTA del correo te lleva justo al paso que falta (abre el formulario exacto)
   → war room en Google Chat: cómo el equipo detecta, produce y aprueba ese correo
-  → panel de datos: funnel, A/B y el impacto de elegir A vs B (+181 → 48,6%)
+  → panel de datos: funnel, A/B y el impacto de elegir A vs B (+181 avances ≈ +129 facturadores → 45,1%)
   → explorador interactivo: consultar por ID, añadir datos, what-if
   → el flujo de IA + medición
 ```
@@ -112,8 +112,10 @@ La demo tiene **dos vistas** (interruptor de arriba):
 - **📈 Equipo Growth** — cómo lo trabaja el equipo: `war room en Google Chat → panel de datos → flujo`.
   El panel de datos incluye el gráfico **NSM mes a mes** (conversión registro → 1ª factura por mes),
   el **A/B continuo** (con asunto + botón + mini-funnel por variante) y la tarjeta
-  **"Impacto de elegir A vs B"** (proyecta la ganadora a la cohorte atascada: +181 facturadores,
-  conversión 36,5% → 48,6%), además del bloque **"qué ajustar"**.
+  **"Impacto de elegir A vs B"** (proyecta la ganadora a la cohorte atascada: +181 avances de etapa
+  ≈ +129 facturadores, conversión 36,5% → 45,1%), además del bloque **"qué ajustar"**. Desde el war
+  room hay un enlace al **dashboard del experimento** (`dashboard.html`): responde "¿funcionó?" con
+  veredicto automático, IC 95%, evolución por semana y escenarios (funciona / sin efecto / empeora).
 
 La interfaz está **clonada de Cuadra España** (teal `#30ABA9`, tinta `#0F172A`, eyebrow gris `#64748B`) pero con el nombre **Cuadra**.
 

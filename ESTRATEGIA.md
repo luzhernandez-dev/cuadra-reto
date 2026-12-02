@@ -52,7 +52,7 @@ canal, etapa, artículo de ayuda); **las decisiones que afectan al negocio son d
 
 - Recuperar el **10%** de los 952 atascados → **+66 facturadores**, conversión 36,5% → **41,0%**.
 - **20%** → 45,4% · **30%** → 49,8%.
-- En ingresos: cada facturador es MRR; 66 facturadores extra ≈ +36% de base facturadora.
+- En ingresos: cada facturador es MRR; 66 facturadores extra ≈ +12% de la base facturadora (66 / 548).
 - **Regla de decisión escrita de antemano:** descarto si el IC 95% de la diferencia incluye 0;
   adopto si excluye 0 y hay **≥ +10% relativo** de lift.
 

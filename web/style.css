@@ -343,6 +343,8 @@ a { color: var(--blue); text-decoration: none; }
 .war-sub { color: var(--muted); max-width: 760px; font-size: 15px; }
 .war-sub b { color: #e0e7f5; }
 .war-sub i { color: #aecbeb; }
+.war-dash-link { display: inline-block; margin-top: 14px; padding: 10px 16px; border-radius: 9px; background: rgba(0,168,112,.14); border: 1px solid var(--green); color: #5be3b3; font-weight: 700; font-size: 14px; text-decoration: none; }
+.war-dash-link:hover { background: rgba(0,168,112,.24); color: #ffffff; }
 .war-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; }
 .war-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
 .war-card h3 { margin: 0 0 14px; font-size: 15px; color: #cbd5e1; letter-spacing: -.01em; }

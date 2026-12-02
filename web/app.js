@@ -540,7 +540,16 @@
       var resumen = state.flow.resumen;
       var gapsByEmail = {};
       state.flow.gaps.forEach(function (g) { gapsByEmail[g.email] = g; });
-      var totalWin = 0, totalLose = 0, irows = "";
+      // probabilidad de llegar a facturar desde la etapa siguiente (igual que impact_scenarios)
+      var fn = {};
+      state.flow.funnel.forEach(function (x) { fn[x.etapa] = x.n; });
+      var factTotal = resumen.facturaron;
+      function downFactor(etapa) {
+        if (etapa === "registro") return factTotal / Math.max(fn.configuro_empresa, 1);   // 548/1200
+        if (etapa === "configuro_empresa") return factTotal / Math.max(fn.creo_cliente, 1); // 548/773
+        return 1.0;                                                                        // creo_cliente → emitir ya es facturar
+      }
+      var advWin = 0, advLose = 0, factWin = 0, factLose = 0, irows = "";
       order.forEach(function (k) {
         var b = ab[k]; if (!b) return;
         var g = gapsByEmail[k]; if (!g || g.atascados <= 0) return;
@@ -549,20 +558,23 @@
         var lose = b.variantes[b.variantes.length - 1];
         var wRate = win.avanzo_etapa / Math.max(win.enviados, 1);
         var lRate = lose.avanzo_etapa / Math.max(lose.enviados, 1);
-        var recWin = Math.round(g.atascados * wRate);
-        var recLose = Math.round(g.atascados * lRate);
-        totalWin += recWin; totalLose += recLose;
+        var down = downFactor(g.etapa);
+        var wAdv = g.atascados * wRate;   // avances de etapa (lo que mide el A/B)
+        var lAdv = g.atascados * lRate;
+        var wFact = wAdv * down;          // estimación de facturadores (conversión descendente)
+        var lFact = lAdv * down;
+        advWin += wAdv; advLose += lAdv; factWin += wFact; factLose += lFact;
         irows += '<div class="abimp-row">' +
           '<span class="abimp-email">' + em.emoji + ' ' + esc(k) + ' · ' + g.atascados + ' atascados</span>' +
-          '<span class="abimp-cmp"><b class="abimp-w">gana ' + win.variante + ' → +' + recWin + '</b>' +
+          '<span class="abimp-cmp"><b class="abimp-w">gana ' + win.variante + ' → +' + Math.round(wAdv) + ' avances ≈ ' + Math.round(wFact) + ' facturan</b>' +
           '<span class="abimp-vs">vs</span>' +
-          '<span class="abimp-l">perdedora ' + lose.variante + ' → +' + recLose + '</span>' +
-          '<span class="abimp-d">Δ +' + (recWin - recLose) + '</span></span>' +
+          '<span class="abimp-l">perdedora ' + lose.variante + ' → +' + Math.round(lAdv) + ' ≈ ' + Math.round(lFact) + '</span>' +
+          '<span class="abimp-d">Δ +' + Math.round(wAdv - lAdv) + ' avances</span></span>' +
           '</div>';
       });
       var base = resumen.conv_factura;
-      var convWin = (resumen.facturaron + totalWin) / resumen.total_registrados * 100;
-      var convLose = (resumen.facturaron + totalLose) / resumen.total_registrados * 100;
+      var convWin = (factTotal + factWin) / resumen.total_registrados * 100;
+      var convLose = (factTotal + factLose) / resumen.total_registrados * 100;
       var maxConv = Math.max(convWin, convLose, base);
       function convBar(label, val, cls, note) {
         var w = Math.max(3, val / maxConv * 100);
@@ -572,9 +584,9 @@
       }
       $("warABImpact").innerHTML =
         '<div class="abimp-summary">' +
-          '<div>Elegir la <b>ganadora</b> en las fugas → <b>+' + totalWin + ' facturadores</b> · conversión ' + base.toFixed(1) + '% → <b>' + convWin.toFixed(1) + '%</b></div>' +
-          '<div>Elegir la <b>perdedora</b> → +' + totalLose + ' · ' + convLose.toFixed(1) + '%</div>' +
-          '<div class="abimp-delta">Diferencia de elegir bien: <b>+' + (totalWin - totalLose) + ' facturadores</b></div>' +
+          '<div>Elegir la <b>ganadora</b> → <b>+' + Math.round(advWin) + ' avances de etapa ≈ +' + Math.round(factWin) + ' facturadores</b> · conversión ' + base.toFixed(1) + '% → <b>' + convWin.toFixed(1) + '%</b></div>' +
+          '<div>Elegir la <b>perdedora</b> → +' + Math.round(advLose) + ' avances ≈ +' + Math.round(factLose) + ' facturadores · ' + convLose.toFixed(1) + '%</div>' +
+          '<div class="abimp-delta">Diferencia de elegir bien: <b>+' + Math.round(factWin - factLose) + ' facturadores</b></div>' +
         '</div>' +
         '<div class="abimp-bars">' +
           convBar('Hoy', base, 'abimp-b-base') +
@@ -582,7 +594,7 @@
           convBar('Con ganadora', convWin, 'abimp-b-win', '← NSM') +
         '</div>' +
         '<div class="abimp-rows">' + irows + '</div>' +
-        '<div class="fi-row" style="margin-top:8px;color:var(--muted)">Proyección: tasa de avance del A/B (simulada) × cohorte atascada de cada fuga. No es un resultado medido todavía.</div>';
+        '<div class="fi-row" style="margin-top:8px;color:var(--muted)">El A/B mide <b>avances de etapa</b>, no facturas: para estimar facturadores se aplica la probabilidad de llegar a facturar desde cada etapa (548/1200 · 548/773 · 1,0), igual que <code>impact_scenarios</code>. Simulado: los CSV no tienen envíos ni clics.</div>';
     }
 
     // guardarraíles

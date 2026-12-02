@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuadra · ¿Funcionó el agente de activación?</title>
+<style>
+.viz-root{
+  color-scheme:light;
+  --page:#f9f9f9; --surface-1:#ffffff; --text-primary:#191919; --text-secondary:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2; --border:rgba(11,11,11,.10);
+  --series-1:#257de0; --series-2:#f47230; --series-3:#00b894; --series-4:#f2a600;
+  --good:#0aac23; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d; --good-text:#006c10;
+  --ink-on-fill:#ffffff; --ink-on-yellow:#0b0b0b;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])) .viz-root{
+    color-scheme:dark;
+    --page:#0b0b0b; --surface-1:#191919; --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --axis:#474747; --border:rgba(255,255,255,.10);
+    --series-1:#338ced; --series-2:#e76624; --series-3:#00a888; --series-4:#d28e05;
+    --good-text:#53c556;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--page);color:var(--text-primary);min-height:100vh;padding:24px}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--text-secondary);font-size:14px;margin:0}
+.sim{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-secondary);margin-left:8px;vertical-align:middle}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--text-primary);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--text-primary);color:var(--surface-1)}
+.ctl-label{font-size:12px;color:var(--text-secondary);margin-right:6px}
+input[type=range]{vertical-align:middle;width:180px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:18px 18px 12px;margin-bottom:16px;position:relative}
+.q{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary);margin:0 0 2px}
+.card h2{font-size:17px;margin:0 0 4px}
+.card .how{font-size:13px;color:var(--text-secondary);margin:0 0 12px;line-height:1.45}
+.hero{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:16px;align-items:stretch}
+@media (max-width:900px){.hero{grid-template-columns:1fr 1fr}}
+.verdict{border-radius:10px;padding:14px;border:1px solid var(--border)}
+.verdict .v-title{font-size:22px;font-weight:700;margin:4px 0}
+.verdict .v-text{font-size:13px;color:var(--text-secondary);line-height:1.45}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.tile .t-label{font-size:12px;color:var(--text-secondary)}
+.tile .t-val{font-size:30px;font-weight:650;margin:4px 0 2px}
+.tile .t-note{font-size:12px;color:var(--text-secondary)}
+.progress{height:6px;border-radius:3px;background:var(--grid);overflow:hidden;margin-top:6px}
+.progress>div{height:100%;background:var(--text-secondary)}
+svg text{font-family:inherit}
+.axis-t{fill:var(--text-secondary);font-size:11px;font-variant-numeric:tabular-nums}
+.lbl{fill:var(--text-primary);font-size:12px}
+.lbl-s{fill:var(--text-secondary);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.12);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;z-index:10;display:none;max-width:280px}
+.tip b{font-variant-numeric:tabular-nums}
+.matrix{width:100%;border-collapse:separate;border-spacing:2px;font-size:13px}
+.matrix th{font-weight:600;color:var(--text-secondary);font-size:12px;text-align:left;padding:6px}
+.matrix td{padding:8px;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;cursor:default;height:52px}
+.matrix td.rowh{text-align:left;background:transparent;white-space:nowrap}
+.cell-n{display:block;font-size:11px;opacity:.85}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary);margin:4px 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+details{margin-top:6px;font-size:12px;color:var(--text-secondary)}
+details table{border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+details td,details th{border-bottom:1px solid var(--grid);padding:4px 10px 4px 0;text-align:left;color:var(--text-primary)}
+.guards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media (max-width:900px){.guards{grid-template-columns:1fr 1fr}}
+.guard{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.guard .g-val{font-size:22px;font-weight:650;margin:4px 0}
+.guard .g-lbl{font-size:12px;color:var(--text-secondary)}
+.guard .g-thr{font-size:11px;color:var(--text-secondary);margin-top:4px}
+.foot{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-top:8px}
+.winner{font-weight:700}
+.segpick{margin-bottom:8px}
+.cohort{width:100%;border-collapse:separate;border-spacing:0 2px;font-size:12px;font-variant-numeric:tabular-nums}
+.cohort th{font-weight:600;color:var(--text-secondary);text-align:right;padding:4px 8px}
+.cohort th:first-child,.cohort td:first-child{text-align:left}
+.cohort td{padding:5px 8px;text-align:right}
+.cohort td.dcell{border-radius:4px;font-weight:600;min-width:84px}
+</style>
+</head>
+<body>
+
+<div class="viz-root">
+<div class="wrap">
+  <p style="margin:0 0 12px;font-size:13px;color:var(--text-secondary)"><a href="index.html" style="color:var(--series-1);text-decoration:none">← Volver a la demo</a></p>
+  <header>
+    <div>
+      <h1>¿Funcionó el agente de activación? <span class="sim">DATOS SIMULADOS</span></h1>
+      <p class="sub">Experimento: grupo de control (sin intervención) vs grupo con el flujo del agente · cohortes semanales desde el 2 nov 2026</p>
+    </div>
+    <div class="controls" role="group" aria-label="Filtros">
+      <div><span class="ctl-label">Escenario</span>
+        <span class="seg" id="scen">
+          <button data-s="funciona" aria-pressed="true">Funciona</button>
+          <button data-s="nulo" aria-pressed="false">Sin efecto</button>
+          <button data-s="empeora" aria-pressed="false">Empeora</button>
+        </span>
+      </div>
+      <div><span class="ctl-label">Ver hasta</span>
+        <input type="range" id="week" min="1" max="20" value="20" aria-label="Semana">
+        <b id="weekLbl" style="font-size:13px"></b>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1 · VEREDICTO -->
+  <section class="card">
+    <p class="q">1 · ¿Funcionó?</p>
+    <div class="hero" id="hero"></div>
+    <p class="foot" id="heroFoot"></p>
+  </section>
+
+  <!-- NSM -->
+  <section class="card">
+    <p class="q">Marcador del equipo · NSM</p>
+    <h2>Conversión registro → 1ª factura, por semana de registro</h2>
+    <p class="how">Es el resultado de negocio, sea cual sea la causa. Puntos = cada semana (unas 90 personas, ruidoso); línea = media móvil de 4 semanas. Durante el experimento solo la mitad recibe el agente, así que la NSM sube aproximadamente la mitad del efecto; tras la decisión se ve el efecto completo (o la vuelta a la línea base si se apaga).</p>
+    <div id="chNSM"></div>
+    <p class="foot" id="nsmNote"></p>
+    <details><summary>Ver tabla</summary><div id="tbNSM"></div></details>
+  </section>
+
+  <div class="grid2">
+    <!-- 2 · EVOLUCIÓN DEL EFECTO -->
+    <section class="card">
+      <p class="q">2 · ¿Se sostiene en el tiempo?</p>
+      <h2>Efecto acumulado del flujo sobre la 1ª factura</h2>
+      <p class="how">Diferencia en puntos entre el grupo con flujo y el de control, acumulando cohortes. La banda es el IC 95%. Si la banda queda por encima de 0 y de la línea de umbral, el flujo funciona.</p>
+      <div id="chEffect"></div>
+      <details><summary>Ver tabla</summary><div id="tbEffect"></div></details>
+    </section>
+    <!-- 3 · DÓNDE -->
+    <section class="card">
+      <p class="q">3 · ¿Dónde funcionó?</p>
+      <h2>Efecto por segmento</h2>
+      <p class="how">La misma diferencia, separada por segmento. Un punto a la derecha de 0 con su línea sin cruzar 0 es una mejora real en ese segmento.</p>
+      <div id="chSeg"></div>
+      <details><summary>Ver tabla</summary><div id="tbSeg"></div></details>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <p class="q">4 · ¿Se mantiene en cada cohorte?</p>
+      <h2>Conversión a 1ª factura por cohorte semanal</h2>
+      <p class="how">Cada fila es una cohorte de registro con sus 14 días cumplidos. Azul = el flujo factura más que el control; rojo = menos. Sirve para ver si el efecto se desgasta (novedad) o mejora a medida que el agente aprende.</p>
+      <div id="cohortTable"></div>
+    </section>
+    <section class="card">
+      <p class="q">5 · ¿Acelera la 1ª factura?</p>
+      <h2>% que ya facturó según días desde el registro</h2>
+      <p class="how">Cohortes maduras. Las marcas verticales son los correos del agente (D+1, D+3, D+7): si el flujo funciona, su curva se despega justo después de cada uno.</p>
+      <div class="legend"><span><i class="sw" style="background:var(--series-1)"></i>Con flujo</span><span><i class="sw" style="background:var(--text-secondary);height:3px"></i>Control (línea discontinua)</span></div>
+      <div id="chCurve"></div>
+      <p class="foot" id="curveNote"></p>
+      <details><summary>Ver tabla</summary><div id="tbCurve"></div></details>
+    </section>
+  </div>
+
+  <!-- 4 · MATRIZ -->
+  <section class="card">
+    <p class="q">6 · ¿Qué mensaje funciona con quién?</p>
+    <h2>Enfoque del correo × segmento · % que avanza de etapa en 72 h</h2>
+    <p class="how">Solo grupo con flujo. Cuanto más oscura la celda, más avanza. ★ = ganador declarado (≥95% de probabilidad de ser el mejor del segmento y al menos 40 envíos). «Plantilla actual» es el correo genérico de la propuesta actual, como referencia.</p>
+    <table class="matrix" id="matrix"></table>
+  </section>
+
+  <!-- 5 · CONVERGENCIA -->
+  <section class="card">
+    <p class="q">7 · ¿El agente está aprendiendo?</p>
+    <h2>Reparto de envíos por enfoque, semana a semana</h2>
+    <p class="how">El agente empieza repartiendo igual y va dando más tráfico al enfoque que mejor funciona en cada segmento (siempre deja un 5% a cada uno para seguir probando). Si una barra crece y se estabiliza, el agente está convergiendo a un modelo de comunicación para ese segmento.</p>
+    <div class="segpick"><span class="ctl-label">Segmento</span><span class="seg" id="segPick"></span></div>
+    <div class="legend" id="angLegend"></div>
+    <div id="chAlloc"></div>
+    <p class="foot" id="allocNote"></p>
+    <details><summary>Ver tabla</summary><div id="tbAlloc"></div></details>
+  </section>
+
+  <!-- 6 · DAÑO -->
+  <section class="card">
+    <p class="q">8 · ¿Está haciendo daño?</p>
+    <h2>Límites de protección y salud del agente (acumulado)</h2>
+    <p class="how">Si un límite se rompe, el envío se detiene aunque la conversión suba.</p>
+    <div class="guards" id="guards"></div>
+  </section>
+
+  <p class="foot">Simulación con las tasas base reales del dataset por segmento (orgánico·autónomo 14,7%, orgánico·pyme 43,2%, contador/referido 49,7%, pago 64,3%) y unos 92 registros por semana, repartidos 50/50 entre control y flujo. El grupo con flujo envía unos 15 correos al día, coherente con el límite de 15 correos al día de la propuesta. El efecto principal solo cuenta cohortes con 14 días cumplidos. IC por aproximación normal de diferencia de proporciones. Tamaño de muestra objetivo: 866 por grupo.</p>
+</div>
+<div class="tip" id="tip"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SEGS=[
+  {id:"oa",label:"Orgánico · autónomo",share:.39,base:.147},
+  {id:"op",label:"Orgánico · pyme",share:.16,base:.432},
+  {id:"cr",label:"Contador / referido",share:.33,base:.497},
+  {id:"pg",label:"Pago",share:.12,base:.643}];
+var ANG=[
+  {id:"P",label:"Plantilla actual",v:"--series-1"},
+  {id:"B",label:"Beneficio",v:"--series-2"},
+  {id:"S",label:"Paso a paso",v:"--series-3"},
+  {id:"A",label:"Ayuda (IVA y dudas)",v:"--series-4"}];
+// efecto absoluto sobre P(1ª factura) por segmento y enfoque [P,B,S,A]
+var EFF={
+  funciona:{oa:[.02,.05,.10,.17],op:[.02,.08,.12,.06],cr:[.01,.04,.07,.04],pg:[0,.03,.04,.02]},
+  nulo:{oa:[0,.005,0,.01],op:[0,0,.005,0],cr:[0,0,0,.005],pg:[0,0,0,0]},
+  empeora:{oa:[-.01,-.03,-.02,-.02],op:[-.01,-.03,-.02,-.04],cr:[-.01,-.03,-.03,-.02],pg:[-.01,-.03,-.02,-.03]}};
+// latencia real registro→1ª factura en el dataset (días 0..8)
+var LAT=[15,47,79,88,114,85,63,50,7];
+// días en que caen las conversiones provocadas por los correos (D+1, D+3, D+7)
+var TOUCH=[0,25,15,25,10,0,0,15,10];
+function pickDay(r,w){var t=w.reduce(function(a,b){return a+b;},0),x=r()*t;for(var i=0;i<w.length;i++){x-=w[i];if(x<0)return i;}return w.length-1;}
+var WEEKS=20, TARGET=866, START=Date.UTC(2026,10,2);
+var MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function wkLabel(w){var d=new Date(START+(w-1)*7*864e5);return "S"+w+" · "+d.getUTCDate()+" "+MES[d.getUTCMonth()];}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function clamp(x){return Math.max(.01,Math.min(.97,x));}
+function gauss(r){var u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function cssv(n){return getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();}
+function pct(x,d){return (x*100).toFixed(d==null?1:d).replace(".",",")+"%";}
+function pp(x){var s=(x*100).toFixed(1).replace(".",",");return (x>0?"+":"")+s+" pp";}
+function diffCI(c1,n1,c2,n2){ // tratamiento(2) - control(1)
+  if(!n1||!n2)return null;var p1=c1/n1,p2=c2/n2,se=Math.sqrt(p1*(1-p1)/n1+p2*(1-p2)/n2);
+  return{p1:p1,p2:p2,d:p2-p1,lo:p2-p1-1.96*se,hi:p2-p1+1.96*se,n1:n1,n2:n2};}
+function propCI(k,n){if(!n)return[0,0];var p=k/n,se=Math.sqrt(p*(1-p)/n);return[Math.max(0,p-1.96*se),Math.min(1,p+1.96*se)];}
+
+// ---------- simulación ----------
+function simulate(scen){
+  var SEED=window.__seed||{funciona:54,nulo:12,empeora:3}[scen];var r=mulberry32(SEED),rg=mulberry32(SEED+1000),rt=mulberry32(SEED+2000);
+  var users=[], alloc=[], sends=[];
+  // acumulado por seg/ángulo para asignación adaptativa
+  var acc={};SEGS.forEach(function(s){acc[s.id]=ANG.map(function(){return{n:0,k:0};});});
+  for(var w=1;w<=WEEKS;w++){
+    var aw={};
+    SEGS.forEach(function(s){
+      var a=acc[s.id], probs;
+      if(w<=2){probs=[.25,.25,.25,.25];}
+      else{ // probabilidad de ser el mejor (muestreo normal sobre beta aprox.)
+        var wins=[0,0,0,0];
+        for(var t=0;t<400;t++){var best=-1,bi=0;
+          a.forEach(function(x,i){var m=(x.k+1)/(x.n+2),sd=Math.sqrt(m*(1-m)/(x.n+3));var v=m+sd*gauss(r);if(v>best){best=v;bi=i;}});
+          wins[bi]++;}
+        probs=wins.map(function(x){return .05+.80*x/400;});
+      }
+      aw[s.id]=probs;
+    });
+    alloc.push(aw);
+    var nReg=80+Math.floor(r()*25);
+    for(var i=0;i<nReg;i++){
+      var u=r(),cum=0,seg=SEGS[3];
+      for(var j=0;j<SEGS.length;j++){cum+=SEGS[j].share;if(u<cum){seg=SEGS[j];break;}}
+      var g=r()<.5?"C":"T", ang=null, e=0;
+      if(g==="T"){var pr=aw[seg.id],x=r(),c2=0;ang=3;for(var q=0;q<4;q++){c2+=pr[q];if(x<c2){ang=q;break;}}
+        e=EFF[scen][seg.id][ang];}
+      var inv=r()<clamp(seg.base+e);
+      var adv=r()<clamp(seg.base+.08+e*2);
+      var day=null;
+      if(inv){
+        if(g==="T"&&e>0&&rt()<e/(seg.base+e)){day=pickDay(rt,TOUCH);}      // conversión incremental: justo tras un correo
+        else{day=pickDay(rt,LAT);if(g==="T"&&scen==="funciona"&&day>1&&rt()<.4)day--;} // los que igual facturaban, algo antes
+      }
+      users.push({w:w,seg:seg.id,g:g,ang:ang,inv:inv,adv:adv,day:day});
+      if(g==="T"){acc[seg.id][ang].n++;if(adv)acc[seg.id][ang].k++;}
+    }
+    // envíos y salud del agente de la semana
+    var nT=users.filter(function(u){return u.w===w&&u.g==="T";}).length, ns=Math.round(nT*2.4);
+    var bad=scen==="empeora"&&w>=5;
+    sends.push({w:w,n:ns,
+      bounce:Math.round(ns*(.011+.004*rg())),
+      spam:bad?Math.max(1,Math.round(ns*.0025)):(w===9?1:0),
+      unsub:Math.round(ns*(bad?.02:.003+.002*rg())),
+      rej:Math.round(ns*Math.max(.02,.10-.007*w+.01*rg())),
+      recs:7, appr:Math.min(7,Math.round(7*(bad?.55:.80+.02*w)))});
+  }
+  return{users:users,alloc:alloc,sends:sends};
+}
+
+var state={scen:"funciona",week:20,seg:"oa",sim:null};
+var tip=document.getElementById("tip");
+function showTip(ev,html){tip.innerHTML=html;tip.style.display="block";
+  var x=ev.clientX+14,y=ev.clientY+14;if(x+290>innerWidth)x=ev.clientX-290;tip.style.left=x+"px";tip.style.top=y+"px";}
+function hideTip(){tip.style.display="none";}
+function NS(t,a){var e=document.createElementNS("http://www.w3.org/2000/svg",t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+
+function mature(){return state.sim.users.filter(function(u){return u.w<=state.week-2;});}
+function upto(){return state.sim.users.filter(function(u){return u.w<=state.week;});}
+function primary(list){var c=list.filter(function(u){return u.g==="C";}),t=list.filter(function(u){return u.g==="T";});
+  return diffCI(c.filter(function(u){return u.inv;}).length,c.length,t.filter(function(u){return u.inv;}).length,t.length);}
+function statusChip(kind,text){var map={good:["--good","✓"],warning:["--warning","!"],serious:["--serious","▲"],critical:["--critical","■"]};
+  var m=map[kind];return '<span class="badge" style="background:color-mix(in oklab,var('+m[0]+') 18%,var(--surface-1));color:var(--text-primary)"><span class="dot" style="background:var('+m[0]+')"></span>'+m[1]+' '+text+'</span>';}
+
+// ---------- 1 · veredicto ----------
+function renderHero(){
+  var R=primary(mature()), nC=R?R.n1:0, nT=R?R.n2:0;
+  var h=document.getElementById("hero"), kind, title, text;
+  if(!R){kind="warning";title="Aún sin datos";text="Todavía no hay cohortes con 14 días cumplidos. El efecto sobre la 1ª factura se puede leer a partir de la semana 3.";}
+  else{var rel=R.d/R.p1;
+    if(R.hi<0){kind="critical";title="Empeora: detener";text="El grupo con flujo factura menos que el de control y el IC 95% queda entero por debajo de 0.";}
+    else if(R.lo>0&&rel>=.10){kind="good";title="Funcionó: adoptar";text="El IC 95% de la diferencia excluye 0 y la mejora relativa ("+pct(rel,0)+") supera el umbral del +10% fijado de antemano.";}
+    else if(R.lo>0){kind="warning";title="Mejora pequeña";text="La mejora es real (el IC excluye 0), pero queda por debajo del umbral del +10% relativo.";}
+    else if(Math.min(R.n1,R.n2)>=TARGET){kind="serious";title="Sin efecto: descartar";text="Con la muestra completa, el IC 95% sigue incluyendo 0.";}
+    else{kind="warning";title="Aún no concluyente";text="El IC 95% incluye 0 y aún no se alcanza la muestra objetivo. Seguir corriendo.";}}
+  var minN=Math.min(nC,nT), prog=Math.min(1,minN/TARGET);
+  h.innerHTML=
+   '<div class="verdict">'+statusChip(kind,"Veredicto")+'<div class="v-title">'+title+'</div><div class="v-text">'+text+'</div></div>'+
+   '<div class="tile"><div class="t-label">1ª factura · grupo con flujo</div><div class="t-val">'+(R?pct(R.p2):"—")+'</div><div class="t-note">'+(R?R.n2+" personas":"")+'</div></div>'+
+   '<div class="tile"><div class="t-label">1ª factura · control</div><div class="t-val">'+(R?pct(R.p1):"—")+'</div><div class="t-note">'+(R?R.n1+" personas":"")+'</div></div>'+
+   '<div class="tile"><div class="t-label">Diferencia (IC 95%)</div><div class="t-val" style="color:'+(R&&R.lo>0?"var(--good-text)":"var(--text-primary)")+'">'+(R?pp(R.d):"—")+'</div><div class="t-note">'+(R?"["+pp(R.lo)+", "+pp(R.hi)+"]":"")+'</div>'+
+     '<div class="t-note" style="margin-top:8px">Muestra madura: '+minN+' / '+TARGET+' por grupo</div><div class="progress"><div style="width:'+(prog*100)+'%"></div></div></div>';
+  document.getElementById("heroFoot").textContent="Regla de decisión (fijada antes de empezar): adoptar si el IC 95% excluye 0 y la mejora relativa es ≥ +10%; detener si el IC queda por debajo de 0. Cohortes maduras incluidas: "+(state.week>=3?"S1 a S"+(state.week-2):"ninguna")+".";
+}
+
+// ---------- 2 · efecto acumulado ----------
+function renderEffect(){
+  var el=document.getElementById("chEffect");el.innerHTML="";
+  var pts=[];for(var w=1;w<=state.week-2;w++){var R=primary(state.sim.users.filter(function(u){return u.w<=w;}));if(R)pts.push({w:w,R:R});}
+  var W=540,H=260,m={l:46,r:16,t:12,b:30};
+  var svg=NS("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Efecto acumulado"});
+  if(!pts.length){var t=NS("text",{x:W/2,y:H/2,"text-anchor":"middle","class":"lbl-s"});t.textContent="Sin cohortes maduras todavía (se necesitan 14 días).";svg.appendChild(t);el.appendChild(svg);document.getElementById("tbEffect").innerHTML="";return;}
+  var thr=.10*pts[pts.length-1].R.p1;
+  var lo=Math.min(-.04,Math.min.apply(null,pts.map(function(p){return p.R.lo;}))),hi=Math.max(thr+.02,Math.max.apply(null,pts.map(function(p){return p.R.hi;})));
+  lo=Math.floor(lo*50)/50;hi=Math.ceil(hi*50)/50;
+  var x=function(w){return m.l+(w-1)/(Math.max(10,WEEKS-2)-1)*(W-m.l-m.r);},y=function(v){return m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);};
+  var stp=(hi-lo)>.2?.05:.02;lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;for(var v=lo;v<=hi+1e-9;v+=stp){svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:cssv("--grid"),"stroke-width":Math.abs(v)<1e-9?0:1}));
+    var tt=NS("text",{x:m.l-6,y:y(v)+4,"text-anchor":"end","class":"axis-t"});tt.textContent=(v>0?"+":"")+Math.round(v*100);svg.appendChild(tt);}
+  svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(0),y2:y(0),stroke:cssv("--axis"),"stroke-width":1.5}));
+  svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(thr),y2:y(thr),stroke:cssv("--text-secondary"),"stroke-width":1,"stroke-dasharray":"4 4"}));
+  var tl=NS("text",{x:W-m.r-4,y:y(thr)+14,"text-anchor":"end","class":"lbl-s"});tl.textContent="umbral de adopción (+10% relativo)";svg.appendChild(tl);
+  var band="M"+pts.map(function(p){return x(p.w)+","+y(p.R.hi);}).join("L")+"L"+pts.slice().reverse().map(function(p){return x(p.w)+","+y(p.R.lo);}).join("L")+"Z";
+  svg.appendChild(NS("path",{d:band,fill:cssv("--series-1"),"fill-opacity":.15}));
+  svg.appendChild(NS("path",{d:"M"+pts.map(function(p){return x(p.w)+","+y(p.R.d);}).join("L"),fill:"none",stroke:cssv("--series-1"),"stroke-width":2}));
+  pts.forEach(function(p){svg.appendChild(NS("circle",{cx:x(p.w),cy:y(p.R.d),r:4,fill:cssv("--series-1"),stroke:cssv("--surface-1"),"stroke-width":2}));
+    var tx=NS("text",{x:x(p.w),y:H-10,"text-anchor":"middle","class":"axis-t"});tx.textContent="S"+p.w;svg.appendChild(tx);});
+  var last=pts[pts.length-1];var dl=NS("text",{x:x(last.w)-8,y:y(last.R.d)-10,"text-anchor":"end","class":"lbl"});dl.textContent=pp(last.R.d);svg.appendChild(dl);
+  var yl=NS("text",{x:4,y:m.t+2,"class":"axis-t"});yl.textContent="pp";svg.appendChild(yl);
+  // crosshair
+  var cross=NS("line",{y1:m.t,y2:H-m.b,stroke:cssv("--axis"),"stroke-width":1,visibility:"hidden"});svg.appendChild(cross);
+  var hit=NS("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});svg.appendChild(hit);
+  hit.addEventListener("mousemove",function(ev){var b=svg.getBoundingClientRect(),px=(ev.clientX-b.left)*W/b.width;
+    var best=pts.reduce(function(a,p){return Math.abs(x(p.w)-px)<Math.abs(x(a.w)-px)?p:a;});
+    cross.setAttribute("x1",x(best.w));cross.setAttribute("x2",x(best.w));cross.setAttribute("visibility","visible");
+    showTip(ev,"<div>Cohortes S1–S"+best.w+"</div>Diferencia <b>"+pp(best.R.d)+"</b><br>IC 95% ["+pp(best.R.lo)+", "+pp(best.R.hi)+"]<br>Flujo "+pct(best.R.p2)+" (n="+best.R.n2+") · Control "+pct(best.R.p1)+" (n="+best.R.n1+")");});
+  hit.addEventListener("mouseleave",function(){cross.setAttribute("visibility","hidden");hideTip();});
+  el.appendChild(svg);
+  document.getElementById("tbEffect").innerHTML="<table><tr><th>Cohortes</th><th>Flujo</th><th>Control</th><th>Diferencia</th><th>IC 95%</th></tr>"+
+    pts.map(function(p){return "<tr><td>S1–S"+p.w+"</td><td>"+pct(p.R.p2)+" (n="+p.R.n2+")</td><td>"+pct(p.R.p1)+" (n="+p.R.n1+")</td><td>"+pp(p.R.d)+"</td><td>["+pp(p.R.lo)+", "+pp(p.R.hi)+"]</td></tr>";}).join("")+"</table>";
+}
+
+// ---------- 3 · por segmento ----------
+function renderSeg(){
+  var el=document.getElementById("chSeg");el.innerHTML="";var M=mature();
+  var rows=SEGS.map(function(s){return{s:s,R:primary(M.filter(function(u){return u.seg===s.id;}))};});
+  var W=540,H=250,m={l:150,r:60,t:16,b:30},rh=(H-m.t-m.b)/rows.length;
+  var svg=NS("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Efecto por segmento"});
+  if(!rows[0].R){var t=NS("text",{x:W/2,y:H/2,"text-anchor":"middle","class":"lbl-s"});t.textContent="Sin cohortes maduras todavía.";svg.appendChild(t);el.appendChild(svg);document.getElementById("tbSeg").innerHTML="";return;}
+  var lo=Math.min(-.1,Math.min.apply(null,rows.map(function(r){return r.R.lo;}))),hi=Math.max(.1,Math.max.apply(null,rows.map(function(r){return r.R.hi;})));
+  lo=Math.floor(lo*20)/20;hi=Math.ceil(hi*20)/20;
+  var x=function(v){return m.l+(v-lo)/(hi-lo)*(W-m.l-m.r);};
+  for(var v=lo;v<=hi+1e-9;v+=.05){svg.appendChild(NS("line",{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b,stroke:cssv("--grid")}));
+    var tt=NS("text",{x:x(v),y:H-10,"text-anchor":"middle","class":"axis-t"});tt.textContent=(v>0?"+":"")+Math.round(v*100);svg.appendChild(tt);}
+  svg.appendChild(NS("line",{x1:x(0),x2:x(0),y1:m.t,y2:H-m.b,stroke:cssv("--axis"),"stroke-width":1.5}));
+  var ax=NS("text",{x:m.l-10,y:H-10,"text-anchor":"end","class":"axis-t"});ax.textContent="pp";svg.appendChild(ax);
+  rows.forEach(function(r,i){var cy=m.t+rh*i+rh/2;
+    var lb=NS("text",{x:m.l-10,y:cy-2,"text-anchor":"end","class":"lbl"});lb.textContent=r.s.label;svg.appendChild(lb);
+    var lb2=NS("text",{x:m.l-10,y:cy+13,"text-anchor":"end","class":"lbl-s"});lb2.textContent="base "+pct(r.s.base)+" · n="+(r.R.n1+r.R.n2);svg.appendChild(lb2);
+    svg.appendChild(NS("line",{x1:x(r.R.lo),x2:x(r.R.hi),y1:cy,y2:cy,stroke:cssv("--series-1"),"stroke-width":2,"stroke-linecap":"round"}));
+    svg.appendChild(NS("circle",{cx:x(r.R.d),cy:cy,r:5,fill:cssv("--series-1"),stroke:cssv("--surface-1"),"stroke-width":2}));
+    var vl=NS("text",{x:Math.min(x(r.R.hi)+8,W-m.r+4),y:cy+4,"class":"lbl"});vl.textContent=pp(r.R.d);svg.appendChild(vl);
+    var hit=NS("rect",{x:0,y:cy-rh/2,width:W,height:rh,fill:"transparent"});svg.appendChild(hit);
+    hit.addEventListener("mousemove",function(ev){showTip(ev,"<div>"+r.s.label+"</div>Diferencia <b>"+pp(r.R.d)+"</b><br>IC 95% ["+pp(r.R.lo)+", "+pp(r.R.hi)+"]<br>Flujo "+pct(r.R.p2)+" (n="+r.R.n2+") · Control "+pct(r.R.p1)+" (n="+r.R.n1+")");});
+    hit.addEventListener("mouseleave",hideTip);});
+  el.appendChild(svg);
+  document.getElementById("tbSeg").innerHTML="<table><tr><th>Segmento</th><th>Flujo</th><th>Control</th><th>Diferencia</th><th>IC 95%</th></tr>"+
+    rows.map(function(r){return "<tr><td>"+r.s.label+"</td><td>"+pct(r.R.p2)+" (n="+r.R.n2+")</td><td>"+pct(r.R.p1)+" (n="+r.R.n1+")</td><td>"+pp(r.R.d)+"</td><td>["+pp(r.R.lo)+", "+pp(r.R.hi)+"]</td></tr>";}).join("")+"</table>";
+}
+
+// ---------- 4 · matriz ----------
+function angleStats(list,segId){return ANG.map(function(a,i){var g=list.filter(function(u){return u.g==="T"&&u.seg===segId&&u.ang===i;});
+  var k=g.filter(function(u){return u.adv;}).length;return{n:g.length,k:k,p:g.length?k/g.length:0};});}
+function probBest(st){var r=mulberry32(7),wins=[0,0,0,0],T=2000;
+  for(var t=0;t<T;t++){var best=-1,bi=0;st.forEach(function(x,i){var m=(x.k+1)/(x.n+2),sd=Math.sqrt(m*(1-m)/(x.n+3)),v=m+sd*gauss(r);if(v>best){best=v;bi=i;}});wins[bi]++;}
+  return wins.map(function(x){return x/T;});}
+function winnerOf(st){var pb=probBest(st),i=pb.indexOf(Math.max.apply(null,pb));return pb[i]>=.95&&st[i].n>=40?i:-1;}
+function renderMatrix(){
+  var L=upto(),t=document.getElementById("matrix");
+  var html="<tr><th>Segmento</th>"+ANG.map(function(a){return "<th>"+a.label+"</th>";}).join("")+"</tr>";
+  SEGS.forEach(function(s){var st=angleStats(L,s.id),win=winnerOf(st),pb=probBest(st);
+    html+='<tr><td class="rowh"><b>'+s.label+'</b></td>';
+    st.forEach(function(c,i){var mix=Math.round(8+c.p*85),dark=mix>55,ci=propCI(c.k,c.n);
+      html+='<td data-tip="'+s.label+" · "+ANG[i].label+"<br>Avanza en 72 h: <b>"+pct(c.p)+"</b> ("+c.k+"/"+c.n+")<br>IC 95% ["+pct(ci[0])+", "+pct(ci[1])+"]<br>Probabilidad de ser el mejor: <b>"+pct(pb[i],0)+"</b>"+(i===win?"<br>★ ganador declarado":"")+'" style="background:color-mix(in oklab,var(--series-1) '+mix+'%,var(--surface-1));color:'+(dark?"#fff":"var(--text-primary)")+'">'+
+        (i===win?'<span class="winner">★ </span>':"")+"<b>"+(c.n?pct(c.p,0):"—")+'</b><span class="cell-n">n='+c.n+"</span></td>";});
+    html+="</tr>";});
+  t.innerHTML=html;
+  t.querySelectorAll("td[data-tip]").forEach(function(td){td.addEventListener("mousemove",function(ev){showTip(ev,td.getAttribute("data-tip"));});td.addEventListener("mouseleave",hideTip);});
+}
+
+// ---------- 5 · convergencia ----------
+function renderAlloc(){
+  var sp=document.getElementById("segPick");
+  sp.innerHTML=SEGS.map(function(s){return '<button data-g="'+s.id+'" aria-pressed="'+(s.id===state.seg)+'">'+s.label+"</button>";}).join("");
+  sp.querySelectorAll("button").forEach(function(b){b.onclick=function(){state.seg=b.dataset.g;renderAlloc();};});
+  document.getElementById("angLegend").innerHTML=ANG.map(function(a){return '<span><i class="sw" style="background:var('+a.v+')"></i>'+a.label+"</span>";}).join("");
+  var el=document.getElementById("chAlloc");el.innerHTML="";
+  var W=1100,H=230,m={l:40,r:10,t:10,b:30},n=state.week,bw=(W-m.l-m.r)/WEEKS;
+  var svg=NS("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Reparto de envíos"});
+  var y=function(v){return m.t+(1-v)*(H-m.t-m.b);};
+  [0,.25,.5,.75,1].forEach(function(v){svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:cssv("--grid")}));
+    var tt=NS("text",{x:m.l-6,y:y(v)+4,"text-anchor":"end","class":"axis-t"});tt.textContent=Math.round(v*100)+"%";svg.appendChild(tt);});
+  var declared=-1;
+  for(var w=1;w<=n;w++){var pr=state.sim.alloc[w-1][state.seg],x0=m.l+(w-1)*bw+bw*.18,ww=bw*.64,acc=0;
+    if(declared<0&&winnerOf(angleStats(state.sim.users.filter(function(u){return u.w<=w;}),state.seg))>=0)declared=w;
+    pr.forEach(function(p,i){var y0=y(acc+p),h=y(acc)-y(acc+p)-2;
+      var rc=NS("rect",{x:x0,y:y0,width:ww,height:Math.max(0,h),rx:i===3?4:0,fill:cssv(ANG[i].v)});
+      (function(wk,pr){rc.addEventListener("mousemove",function(ev){showTip(ev,"<div>"+wkLabel(wk)+"</div>"+ANG.map(function(a,k){return a.label+": <b>"+pct(pr[k],0)+"</b>";}).join("<br>"));});})(w,pr);
+      rc.addEventListener("mouseleave",hideTip);svg.appendChild(rc);acc+=p;});
+    var tx=NS("text",{x:x0+ww/2,y:H-10,"text-anchor":"middle","class":"axis-t"});tx.textContent="S"+w;svg.appendChild(tx);}
+  el.appendChild(svg);
+  var st=angleStats(upto(),state.seg),win=winnerOf(st);
+  document.getElementById("allocNote").innerHTML=win>=0?
+    "Para <b>"+SEGS.find(function(s){return s.id===state.seg;}).label+"</b> el agente declaró ganador <b>«"+ANG[win].label+"»</b> en "+(declared>0?wkLabel(declared):"—")+". Ese enfoque pasa a ser el modelo de comunicación del segmento; el resto sigue con un 5% para detectar cambios.":
+    "Todavía no hay un ganador claro para este segmento: el agente sigue explorando.";
+  document.getElementById("tbAlloc").innerHTML="<table><tr><th>Semana</th>"+ANG.map(function(a){return "<th>"+a.label+"</th>";}).join("")+"</tr>"+
+    state.sim.alloc.slice(0,n).map(function(a,i){return "<tr><td>"+wkLabel(i+1)+"</td>"+a[state.seg].map(function(p){return "<td>"+pct(p,0)+"</td>";}).join("")+"</tr>";}).join("")+"</table>";
+}
+
+// ---------- NSM ----------
+// histórico REAL del dataset: [lunes de la semana, registrados, facturaron]. Se excluye la semana del 26 oct (sin 8 días cumplidos).
+var NSM_REAL=[["2026-06-29",67,26],["2026-07-06",98,37],["2026-07-13",93,36],["2026-07-20",76,29],["2026-07-27",75,33],["2026-08-03",89,30],["2026-08-10",84,34],["2026-08-17",97,35],["2026-08-24",90,32],["2026-08-31",78,33],["2026-09-07",81,24],["2026-09-14",77,27],["2026-09-21",100,37],["2026-09-28",93,34],["2026-10-05",88,37],["2026-10-12",81,34],["2026-10-19",75,24]];
+function dLabel(iso){var p=iso.split("-");return (+p[2])+" "+MES[+p[1]-1];}
+function verdictKind(R){if(!R)return"wait";var rel=R.d/R.p1;if(R.hi<0)return"stop";if(R.lo>0&&rel>=.10)return"adopt";if(R.lo>0)return"small";if(Math.min(R.n1,R.n2)>=TARGET)return"null";return"wait";}
+function rollout(mode){ // 6 semanas tras la decisión
+  var r=mulberry32(4242),out=[],al=state.sim.alloc[WEEKS-1];
+  for(var w=1;w<=6;w++){var n=80+Math.floor(r()*25),k=0;
+    for(var i=0;i<n;i++){var u=r(),cum=0,seg=SEGS[3];for(var j=0;j<4;j++){cum+=SEGS[j].share;if(u<cum){seg=SEGS[j];break;}}
+      var treat=mode==="all"||(mode==="half"&&r()<.5),e=0;
+      if(treat){var pr=al[seg.id],x=r(),c=0,ang=3;for(var q=0;q<4;q++){c+=pr[q];if(x<c){ang=q;break;}}e=EFF[state.scen][seg.id][ang];}
+      if(r()<clamp(seg.base+e))k++;}
+    out.push({n:n,k:k});}
+  return out;}
+function renderNSM(){
+  var pts=[];
+  NSM_REAL.forEach(function(x){pts.push({ph:0,lbl:"Sem. "+dLabel(x[0]),n:x[1],k:x[2]});});
+  var lastExp=Math.min(WEEKS,state.week-2);
+  for(var w=1;w<=lastExp;w++){var U=state.sim.users.filter(function(u){return u.w===w;});pts.push({ph:1,lbl:wkLabel(w),n:U.length,k:U.filter(function(u){return u.inv;}).length});}
+  var vk=verdictKind(primary(state.sim.users.filter(function(u){return u.w<=WEEKS-2;}))),mode=vk==="adopt"?"all":vk==="stop"?"off":"half";
+  var showPost=state.week===WEEKS;
+  if(showPost){rollout(mode).forEach(function(x,i){pts.push({ph:2,lbl:wkLabel(WEEKS+i+1),n:x.n,k:x.k});});}
+  pts.forEach(function(p,i){p.v=p.k/p.n;var a=pts.slice(Math.max(0,i-3),i+1);p.ma=a.reduce(function(s,q){return s+q.k;},0)/a.reduce(function(s,q){return s+q.n;},0);});
+  var base=NSM_REAL.reduce(function(s,x){return s+x[2];},0)/NSM_REAL.reduce(function(s,x){return s+x[1];},0);
+  var N=NSM_REAL.length+WEEKS-2+6,W=1100,H=270,m={l:44,r:110,t:26,b:30},el=document.getElementById("chNSM");el.innerHTML="";
+  var svg=NS("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"NSM semanal"});
+  var lo=.15,hi=.65,x=function(i){return m.l+(i+.5)/N*(W-m.l-m.r);},y=function(v){return m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);};
+  var ph=[{a:0,b:NSM_REAL.length,t:"Antes del agente · datos reales"},{a:NSM_REAL.length,b:NSM_REAL.length+WEEKS-2,t:"Experimento 50/50 · simulado"},
+          {a:NSM_REAL.length+WEEKS-2,b:N,t:mode==="all"?"Agente al 100% · simulado":mode==="off"?"Agente apagado · simulado":"Experimento continúa · simulado"}];
+  ph.forEach(function(q,i){var x0=m.l+q.a/N*(W-m.l-m.r),x1=m.l+q.b/N*(W-m.l-m.r);
+    if(i===1)svg.appendChild(NS("rect",{x:x0,y:m.t,width:x1-x0,height:H-m.t-m.b,fill:cssv("--series-1"),"fill-opacity":.05}));
+    if(i===2&&!showPost)return;
+    if(i>0)svg.appendChild(NS("line",{x1:x0,x2:x0,y1:m.t-14,y2:H-m.b,stroke:cssv("--axis"),"stroke-dasharray":"3 3"}));
+    var t=NS("text",{x:x0+6,y:m.t-6,"class":"lbl-s"});t.textContent=q.t;svg.appendChild(t);});
+  for(var v=.2;v<=.6+1e-9;v+=.1){svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:cssv("--grid")}));
+    var tt=NS("text",{x:m.l-6,y:y(v)+4,"text-anchor":"end","class":"axis-t"});tt.textContent=Math.round(v*100)+"%";svg.appendChild(tt);}
+  svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(base),y2:y(base),stroke:cssv("--text-secondary"),"stroke-dasharray":"5 4"}));
+  var bl=NS("text",{x:W-m.r+6,y:y(base)+4,"class":"lbl-s"});bl.textContent="línea base "+pct(base);svg.appendChild(bl);
+  pts.forEach(function(p,i){svg.appendChild(NS("circle",{cx:x(i),cy:y(p.v),r:3,fill:cssv("--text-secondary"),"fill-opacity":.45}));});
+  svg.appendChild(NS("path",{d:"M"+pts.map(function(p,i){return x(i)+","+y(p.ma);}).join("L"),fill:"none",stroke:cssv("--series-1"),"stroke-width":2}));
+  var L=pts[pts.length-1],ll=NS("text",{x:x(pts.length-1)+8,y:y(L.ma)+(Math.abs(y(L.ma)-y(base))<14?(L.ma>base?-8:16):4),"class":"lbl"});ll.textContent="NSM "+pct(L.ma);svg.appendChild(ll);
+  [0,NSM_REAL.length].forEach(function(i){if(pts[i]){var t=NS("text",{x:x(i),y:H-10,"text-anchor":"start","class":"axis-t"});t.textContent=pts[i].lbl.replace("Sem. ","");svg.appendChild(t);}});
+  if(showPost){var i2=NSM_REAL.length+WEEKS-2,t2=NS("text",{x:x(i2),y:H-10,"text-anchor":"start","class":"axis-t"});t2.textContent=pts[i2].lbl;svg.appendChild(t2);}
+  var cross=NS("line",{y1:m.t,y2:H-m.b,stroke:cssv("--axis"),visibility:"hidden"});svg.appendChild(cross);
+  var hit=NS("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});svg.appendChild(hit);
+  var phn=["Antes (real)","Experimento 50/50 (simulado)",ph[2].t];
+  hit.addEventListener("mousemove",function(ev){var b=svg.getBoundingClientRect(),px=(ev.clientX-b.left)*W/b.width,i=Math.max(0,Math.min(pts.length-1,Math.floor((px-m.l)/(W-m.l-m.r)*N)));
+    var p=pts[i];cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.setAttribute("visibility","visible");
+    showTip(ev,"<div>"+p.lbl+" · "+phn[p.ph]+"</div>Semana: <b>"+pct(p.v)+"</b> ("+p.k+"/"+p.n+")<br>Media 4 semanas: <b>"+pct(p.ma)+"</b>");});
+  hit.addEventListener("mouseleave",function(){cross.setAttribute("visibility","hidden");hideTip();});
+  el.appendChild(svg);
+  function avg(f){var q=pts.filter(f);return q.length?q.reduce(function(s,p){return s+p.k;},0)/q.reduce(function(s,p){return s+p.n;},0):null;}
+  var e1=avg(function(p){return p.ph===1;}),e2=avg(function(p){return p.ph===2;});
+  document.getElementById("nsmNote").innerHTML="Antes: <b>"+pct(base)+"</b> (real)"+(e1!=null?" · Durante el experimento: <b>"+pct(e1)+"</b>":"")+(e2!=null?" · "+ph[2].t.replace(" · simulado","")+": <b>"+pct(e2)+"</b>":(state.week<WEEKS?" · Mueve «Ver hasta» a S20 para ver qué pasa tras la decisión.":""))+
+    ". La NSM sola no dice si fue el agente; para eso está el experimento de abajo. Se excluye la semana del 26 oct porque aún no tenía 8 días cumplidos.";
+  document.getElementById("tbNSM").innerHTML="<table><tr><th>Semana</th><th>Fase</th><th>Registrados</th><th>Facturaron</th><th>NSM</th><th>Media 4 sem.</th></tr>"+
+    pts.map(function(p){return "<tr><td>"+p.lbl+"</td><td>"+phn[p.ph]+"</td><td>"+p.n+"</td><td>"+p.k+"</td><td>"+pct(p.v)+"</td><td>"+pct(p.ma)+"</td></tr>";}).join("")+"</table>";
+}
+
+// ---------- cohortes ----------
+function renderCohorts(){
+  var rows=[];for(var w=1;w<=state.week-2;w++){var R=primary(state.sim.users.filter(function(u){return u.w===w;}));if(R)rows.push({w:w,R:R});}
+  var el=document.getElementById("cohortTable");
+  if(!rows.length){el.innerHTML='<p class="foot">Sin cohortes maduras todavía.</p>';return;}
+  var html='<table class="cohort"><tr><th>Cohorte</th><th>Control</th><th>Con flujo</th><th>Diferencia</th><th>n</th></tr>';
+  rows.forEach(function(r){var d=r.R.d,a=Math.min(1,Math.abs(d)/.25),mix=Math.round(a*70),
+      col=d>=0?"--series-1":"--critical",dark=mix>45;
+    html+='<tr data-tip="'+wkLabel(r.w)+'<br>Con flujo <b>'+pct(r.R.p2)+'</b> (n='+r.R.n2+')<br>Control <b>'+pct(r.R.p1)+'</b> (n='+r.R.n1+')<br>Diferencia <b>'+pp(d)+'</b> · IC 95% ['+pp(r.R.lo)+', '+pp(r.R.hi)+']"><td>'+wkLabel(r.w)+'</td><td>'+pct(r.R.p1,0)+'</td><td>'+pct(r.R.p2,0)+'</td>'+
+      '<td class="dcell" style="background:color-mix(in oklab,var('+col+') '+mix+'%,var(--grid));color:'+(dark?"#fff":"var(--text-primary)")+'">'+pp(d)+'</td><td style="color:var(--text-secondary)">'+(r.R.n1+r.R.n2)+'</td></tr>';});
+  var all=primary(mature());
+  html+='<tr><td><b>Total</b></td><td><b>'+pct(all.p1,0)+'</b></td><td><b>'+pct(all.p2,0)+'</b></td><td style="text-align:right"><b>'+pp(all.d)+'</b></td><td style="color:var(--text-secondary)">'+(all.n1+all.n2)+'</td></tr></table>'+
+    '<p class="foot">Cada cohorte tiene unas 90 personas: una fila sola es ruidosa (IC de ±20 pp). Lo que importa es el patrón: si el azul domina y no se apaga en las cohortes recientes.</p>';
+  el.innerHTML=html;
+  el.querySelectorAll("tr[data-tip]").forEach(function(tr){tr.addEventListener("mousemove",function(ev){showTip(ev,tr.getAttribute("data-tip"));});tr.addEventListener("mouseleave",hideTip);});
+}
+function renderCurve(){
+  var M=mature(),el=document.getElementById("chCurve");el.innerHTML="";
+  var C=M.filter(function(u){return u.g==="C";}),T=M.filter(function(u){return u.g==="T";});
+  var W=540,H=250,m={l:44,r:76,t:14,b:30},D=14;
+  var svg=NS("svg",{viewBox:"0 0 "+W+" "+H,width:"100%",role:"img","aria-label":"Curva de tiempo hasta la primera factura"});
+  if(!C.length){var t0=NS("text",{x:W/2,y:H/2,"text-anchor":"middle","class":"lbl-s"});t0.textContent="Sin cohortes maduras todavía.";svg.appendChild(t0);el.appendChild(svg);return;}
+  function curve(G){var out=[];for(var d=0;d<=D;d++){out.push(G.filter(function(u){return u.inv&&u.day<=d;}).length/G.length);}return out;}
+  var cc=curve(C),ct=curve(T),top=Math.ceil(Math.max(cc[D],ct[D])*10+.5)/10;
+  var x=function(d){return m.l+d/D*(W-m.l-m.r);},y=function(v){return m.t+(1-v/top)*(H-m.t-m.b);};
+  for(var v=0;v<=top+1e-9;v+=.1){svg.appendChild(NS("line",{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:cssv(v===0?"--axis":"--grid")}));
+    var tt=NS("text",{x:m.l-6,y:y(v)+4,"text-anchor":"end","class":"axis-t"});tt.textContent=Math.round(v*100)+"%";svg.appendChild(tt);}
+  [1,3,7].forEach(function(d){svg.appendChild(NS("line",{x1:x(d),x2:x(d),y1:m.t,y2:H-m.b,stroke:cssv("--axis"),"stroke-dasharray":"2 3"}));
+    var tl=NS("text",{x:x(d)+3,y:m.t+10,"class":"lbl-s"});tl.textContent="✉ D+"+d;svg.appendChild(tl);});
+  for(var d=0;d<=D;d+=2){var tx=NS("text",{x:x(d),y:H-10,"text-anchor":"middle","class":"axis-t"});tx.textContent=d===0?"día 0":d;svg.appendChild(tx);}
+  function path(a){return "M"+a.map(function(v,i){return x(i)+","+y(v);}).join("L");}
+  svg.appendChild(NS("path",{d:path(cc),fill:"none",stroke:cssv("--text-secondary"),"stroke-width":2,"stroke-dasharray":"5 4"}));
+  svg.appendChild(NS("path",{d:path(ct),fill:"none",stroke:cssv("--series-1"),"stroke-width":2}));
+  var l1=NS("text",{x:x(D)+6,y:y(ct[D])+4,"class":"lbl"});l1.textContent="Flujo "+pct(ct[D],0);svg.appendChild(l1);
+  var l2=NS("text",{x:x(D)+6,y:y(cc[D])+(Math.abs(y(cc[D])-y(ct[D]))<14?18:4),"class":"lbl-s"});l2.textContent="Control "+pct(cc[D],0);svg.appendChild(l2);
+  var cross=NS("line",{y1:m.t,y2:H-m.b,stroke:cssv("--axis"),visibility:"hidden"});svg.appendChild(cross);
+  var dotT=NS("circle",{r:4,fill:cssv("--series-1"),stroke:cssv("--surface-1"),"stroke-width":2,visibility:"hidden"});
+  var dotC=NS("circle",{r:4,fill:cssv("--text-secondary"),stroke:cssv("--surface-1"),"stroke-width":2,visibility:"hidden"});svg.appendChild(dotC);svg.appendChild(dotT);
+  var hit=NS("rect",{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:"transparent"});svg.appendChild(hit);
+  hit.addEventListener("mousemove",function(ev){var b=svg.getBoundingClientRect(),px=(ev.clientX-b.left)*W/b.width,d=Math.max(0,Math.min(D,Math.round((px-m.l)/(W-m.l-m.r)*D)));
+    cross.setAttribute("x1",x(d));cross.setAttribute("x2",x(d));
+    dotT.setAttribute("cx",x(d));dotT.setAttribute("cy",y(ct[d]));dotC.setAttribute("cx",x(d));dotC.setAttribute("cy",y(cc[d]));
+    [cross,dotT,dotC].forEach(function(n){n.setAttribute("visibility","visible");});
+    showTip(ev,"Día "+d+" desde el registro<br>Con flujo: <b>"+pct(ct[d])+"</b> ya facturó<br>Control: <b>"+pct(cc[d])+"</b><br>Diferencia: <b>"+pp(ct[d]-cc[d])+"</b>");});
+  hit.addEventListener("mouseleave",function(){[cross,dotT,dotC].forEach(function(n){n.setAttribute("visibility","hidden");});hideTip();});
+  el.appendChild(svg);
+  function med(G){var ds=G.filter(function(u){return u.inv;}).map(function(u){return u.day;}).sort(function(a,b){return a-b;});return ds.length?ds[Math.floor(ds.length/2)]:null;}
+  function by(a,d){return pct(a[d],0);}
+  document.getElementById("curveNote").innerHTML="Día 3: flujo <b>"+by(ct,3)+"</b> vs control <b>"+by(cc,3)+"</b> · Día 7: flujo <b>"+by(ct,7)+"</b> vs control <b>"+by(cc,7)+"</b> · Mediana de días hasta la 1ª factura (de quienes facturan): flujo <b>"+med(T)+"</b>, control <b>"+med(C)+"</b>. Nadie factura después del día 8: después de eso el correo ya no rescata a nadie.";
+  document.getElementById("tbCurve").innerHTML="<table><tr><th>Día</th><th>Con flujo</th><th>Control</th><th>Diferencia</th></tr>"+cc.map(function(v,d){return "<tr><td>"+d+"</td><td>"+pct(ct[d])+"</td><td>"+pct(v)+"</td><td>"+pp(ct[d]-v)+"</td></tr>";}).join("")+"</table>";
+}
+
+// ---------- 6 · protección ----------
+function renderGuards(){
+  var S=state.sim.sends.slice(0,state.week),sum=function(k){return S.reduce(function(a,s){return a+s[k];},0);},ns=sum("n");
+  var items=[
+    {l:"Rebotes",v:sum("bounce")/ns,thr:"límite 2%",bad:.02,warn:.015,fmt:function(v){return pct(v);}},
+    {l:"Quejas de spam",v:sum("spam")/ns,thr:"límite 0,1%",bad:.001,warn:.0007,fmt:function(v){return pct(v,2);}},
+    {l:"Bajas",v:sum("unsub")/ns,thr:"alerta > 1%",bad:.01,warn:.007,fmt:function(v){return pct(v);}},
+    {l:"Textos rechazados por la revisión",v:sum("rej")/ns,thr:"alerta > 10%",bad:.10,warn:.07,fmt:function(v){return pct(v,0);}},
+    {l:"Recomendaciones aprobadas por la persona",v:sum("appr")/sum("recs"),thr:"alerta < 70%",bad:-.70,warn:-.80,fmt:function(v){return pct(v,0);},inv:true}];
+  document.getElementById("guards").innerHTML='<div class="guard" style="grid-column:1/-1;border:0;padding:0 0 4px"><span class="g-lbl">'+ns.toLocaleString("es")+" correos enviados hasta "+wkLabel(state.week)+"</span></div>"+
+    items.map(function(it){var v=it.inv?-it.v:it.v,k=v>it.bad?"critical":v>it.warn?"warning":"good",txt={good:"OK",warning:"Vigilar",critical:it.inv?"Revisar":"Detener envío"}[k];
+      return '<div class="guard"><div class="g-lbl">'+it.l+'</div><div class="g-val">'+it.fmt(it.v)+"</div>"+statusChip(k,txt)+'<div class="g-thr">'+it.thr+"</div></div>";}).join("");
+}
+
+function render(){
+  document.getElementById("weekLbl").textContent=wkLabel(state.week);
+  renderHero();renderNSM();renderEffect();renderSeg();renderCohorts();renderCurve();renderMatrix();renderAlloc();renderGuards();
+}
+document.querySelectorAll("#scen button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("#scen button").forEach(function(x){x.setAttribute("aria-pressed",x===b);});
+  state.scen=b.dataset.s;state.sim=simulate(state.scen);render();};});
+document.getElementById("week").oninput=function(e){state.week=+e.target.value;render();};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+var h=location.hash.slice(1);if(EFF[h]){state.scen=h;document.querySelectorAll("#scen button").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.s===h);});}
+state.sim=simulate(state.scen);render();
+})();
+</script>
+</body>
+</html>
