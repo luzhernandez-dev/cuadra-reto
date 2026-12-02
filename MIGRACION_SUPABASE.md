@@ -177,3 +177,31 @@ export default async (req) => {
 > Estado: **propuesto (P2)**. La capa de LLM agnóstica (`engine/llm.py`) ya soporta Gemini y el
 > fallback de reglas; falta solo desplegar la función y poner la clave. El mismo contrato (tarea +
 > entrada → texto) es el que usa el motor Python, así que es intercambiable.
+
+## Más fuentes de datos y tareas de la IA (propuesto, P2)
+
+### Fuentes de datos adicionales (sugerencia de revisión)
+
+Hoy el agente usa CRM + eventos + pagos, así que sabe **en qué paso** se atascó cada persona pero no
+**por qué**. Para personalizar (no solo por segmento) y avisar a producto, se sumarán:
+
+| Fuente | Qué le dice al agente | Ejemplo de uso |
+|---|---|---|
+| **Respuestas del usuario** (correo/WhatsApp) | La duda concreta, en palabras de la persona | «Me lié con el IVA» → enfoque Ayuda IVA *(ya implementado en la escena IA)* |
+| **Búsquedas en el Centro de Ayuda** | Qué intentó resolver solo | Buscó «recargo de equivalencia» → mensaje sobre eso |
+| **Comportamiento dentro del producto** | Dónde abandonó exactamente | Abrió el formulario de cliente y salió en el campo NIF |
+| **Tickets de soporte** | Bloqueos recurrentes | Muchos tickets sobre un campo → avisar a producto |
+| **Notas de cambios** | Qué cambió y cuándo | Login con Google → vigilar «configurar empresa» esa semana |
+
+### Tareas de la IA pendientes de llevar a la demo
+
+La capa LLM ya hace **redactar**, **contestar** y **clasificar** (ver `engine/llm.py` y la escena
+"La IA en acción"). Quedan dos tareas de la sugerencia de revisión, propuestas (P2):
+
+- **Proponer enfoques nuevos:** mirar qué ganó en cada segmento y qué dudas aparecen, y proponer el
+  siguiente enfoque a probar.
+- **Resumir para la persona:** resumen semanal en lenguaje claro (qué hizo, qué aprendió, qué
+  propone y qué necesita aprobación).
+
+**La regla que se mantiene** (ya reflejada en `ESTRATEGIA.md`): la IA redacta, contesta, clasifica
+y propone; **las reglas y la persona deciden** a quién escribir, los límites y el veredicto.

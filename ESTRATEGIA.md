@@ -22,9 +22,14 @@ No es un problema de *adquisición*: es un problema de **activación** (time-to-
 - **Causa raíz:** emitir exige 3 sub-pasos encadenados (empresa → cliente → producto/IVA) y el
   producto **no guía proactivamente**. El Centro de Ayuda lo confirma: sin esos datos, "no te deja emitir".
 - **Dónde duele más:** canal orgánico (55% de registros, solo 22,8% factura) y segmento autónomo
-  (864 registros, 25,9% factura).
+  (864 registros, 25,9% factura). Por separado convierten 22,8% y 25,9%; **juntos (orgánico ×
+  autónomo) son 590 personas al 14,7%**, frente a 42–65% en el resto de combinaciones → segmento
+  prioritario.
 - **El tiempo importa:** el 90% de los que facturan lo hacen en **≤7 días** desde el registro.
   Intervenir tarde es casi no intervenir.
+- **Señal a vigilar (login con Google):** la última semana muestra una caída en registro →
+  configurar empresa (74% frente a ~80% habitual), la misma semana de la nota de cambios del login
+  con Google. Puede ser ruido, pero es el tipo de señal que el agente debe detectar y reportar.
 
 ## 3. La decisión estratégica
 
@@ -37,6 +42,22 @@ no por clics.
 canal, etapa, artículo de ayuda); **las decisiones que afectan al negocio son deterministas**
 (quién está atascado, a quién priorizar, qué métrica usar, quién gana el A/B). Así el flujo es
 **auditable, reproducible y no depende de un modelo para decidir**.
+
+## 3b. Autonomía del agente por ciclo (qué hace solo y cuándo llama a la persona)
+
+| Ciclo | El agente hace solo | Llama a la persona cuando… |
+|---|---|---|
+| **Operación diaria** (detecta, redacta, revisa, envía) | Todo el ciclo, respetando el calendario (días 1/3/7, corte a los 14) y los límites (15/día, 1 cada 5 días) | Un texto no pasa la revisión de marca dos veces seguidas |
+| **A/B por "avanzó de etapa"** | Lee los resultados, declara ganador **por segmento** cuando hay evidencia y lo aplica (dejando un 5–10% para explorar) | Quiere probar un enfoque nuevo |
+| **Límites de protección** | Se detiene solo si se rompe un límite | Siempre: solo la persona reanuda |
+| **Regla de decisión** | Calcula el resultado y emite el veredicto según la regla | Siempre: adoptar o apagar lo decide la persona |
+
+Dos ideas que lo hacen funcionar:
+- **Probar enfoques, no textos:** el agente redacta cada mensaje dentro de un enfoque asignado
+  (beneficio, paso a paso, ayuda con IVA) y el A/B compara enfoques; se mantiene la plantilla
+  genérica como referencia para saber si personalizar aporta.
+- **El dashboard como fuente del agente:** cada ciclo lee su bloque (diario → atascados;
+  aprendizaje → matriz enfoque × segmento; protección → límites; decisión → experimento).
 
 ## 4. Traducción a requerimientos técnicos
 
@@ -51,10 +72,18 @@ canal, etapa, artículo de ayuda); **las decisiones que afectan al negocio son d
 ## 5. Impacto esperado (hipótesis declarada, no dato medido)
 
 - Recuperar el **10%** de los 952 atascados → **+66 facturadores**, conversión 36,5% → **41,0%**.
+- ⚠️ Ajuste (revisión): 715 de los 952 atascados llevan **más de 30 días** y nadie factura después
+  del día 8, así que "recuperar un 10% de los 952" **sobrestima** el impacto. El impacto realista se
+  calcula sobre las **cohortes nuevas (~375 al mes) en sus primeros 7 días**, que es donde actúa el
+  calendario D+1/D+3/D+7.
 - **20%** → 45,4% · **30%** → 49,8%.
 - En ingresos: cada facturador es MRR; 66 facturadores extra ≈ +12% de la base facturadora (66 / 548).
 - **Regla de decisión escrita de antemano:** descarto si el IC 95% de la diferencia incluye 0;
   adopto si excluye 0 y hay **≥ +10% relativo** de lift.
+- **Duración del experimento:** con 15 envíos/día, llegar a la muestra (~866 por grupo) lleva
+  ~19 semanas. Conviene decidir si se acepta, se amplía el volumen o se busca un efecto mayor.
+- **Cohortes maduras:** la NSM de octubre incluye registros recientes que aún no tuvieron tiempo de
+  facturar; comparar solo cohortes maduras para no sesgar el efecto.
 
 ## 6. Riesgos y costos
 

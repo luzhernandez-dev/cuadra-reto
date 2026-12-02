@@ -15,7 +15,7 @@
 | # | Entregable | Estado | Evidencia |
 |---|---|---|---|
 | 1 | Repositorio organizado y funcional | ✅ | estructura limpia, 14 tests verdes |
-| 2 | App desplegada y accesible por URL | ⚠️ | `netlify.toml` + `web/` autocontenida; **deploy lo haces tú** (cuenta Netlify) |
+| 2 | App desplegada y accesible por URL | ✅ | `https://calm-cheesecake-4291d3.netlify.app` (verificada: dashboard 200, escena IA, números corregidos) |
 | 3 | Base de datos funcional | ✅ | `web/data/cuadra.json` (dataset embebido; DB externa declarada innecesaria) |
 | 4 | Documentación técnica | ✅ | `README.md` + `ARQUITECTURA.md` |
 | 5 | Documentación estratégica | ✅ | `ESTRATEGIA.md` |
@@ -56,6 +56,18 @@
   estados carga/error, banner sintéticos, diagrama, doc estratégica, checklist, pruebas.
 - **P2 (futuro, documentado, no construido):** Supabase, LLM serverless en URL, auth Google,
   modelo predictivo, envío real.
+
+## F. Sugerencias de la revisión — estado
+
+| # | Sugerencia | Estado |
+|---|---|---|
+| 1 | Mostrar el efecto, no solo el problema (dashboard) | ✅ dashboard integrado (`dashboard.html`, 7 bloques, enlazado) |
+| 2 | Autonomía por ciclos (qué hace solo vs. llama a persona) | ✅ tabla en `ESTRATEGIA.md` §3b |
+| 3 | WhatsApp + más canales | ✅ WhatsApp en la cola de envíos (escena IA) + canal como dimensión |
+| 4 | Más fuentes de datos | 📄 documentado P2 (`MIGRACION_SUPABASE.md`) |
+| 5 | Cola de envío + contestar | ✅ escena "La IA en acción" |
+| 6 | Ajustes al análisis (7 items) | ✅ los 7 incorporados a `ESTRATEGIA.md` |
+| 7 | IA real y verla correr | ✅ redactar/contestar/clasificar (escena + Gemini); 📄 proponer enfoques/resumir P2 |
 
 ## Pendiente para entregar hoy
 
