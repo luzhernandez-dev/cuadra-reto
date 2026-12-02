@@ -443,7 +443,7 @@
       if (m.type === "bot") {
         avatar = "🤖"; style = "background:#e6f7f0;"; tag = '<span class="cmsg-tag">Bot</span>';
       } else {
-        avatar = "K"; style = "background:#1976d2;color:#fff;font-weight:800;"; tag = '<span class="cmsg-tag">Growth Leader</span>';
+        avatar = "L"; style = "background:#1976d2;color:#fff;font-weight:800;"; tag = '<span class="cmsg-tag">Growth Leader</span>';
       }
       html += '<div class="cmsg">' +
         '<div class="cmsg-avatar" style="' + style + '">' + avatar + "</div>" +
@@ -1080,23 +1080,38 @@
     $("tourNextBtn").textContent = (state.tourStep >= TOUR_STEPS.length - 1) ? "Empieza ahora" : "Siguiente";
   }
 
-  // ---------- recorrido guiado ----------
+  // ---------- recorrido guiado (historia: problema → a quién le duele → agente → usuario → medición) ----------
+  function openDashboard() {
+    window.location.href = "dashboard.html";
+  }
   var TOUR = [
-    { t: 1400, fn: googleSearch },
-    { t: 1700, fn: function () { go("landing"); } },
-    { t: 3000, fn: openTour },
+    // 1 · El problema (el equipo ve el funnel y la NSM)
+    { beat: "1 · El problema", t: 900, fn: function () { go("warroom"); } },
+    // 2 · A quién le duele (la fuga mayor y la persona atascada)
+    { beat: "2 · A quién le duele", t: 4600, fn: function () { go("chat"); } },
+    // 3 · Qué hace el agente (La IA en acción)
+    { beat: "3 · Qué hace el agente", t: 4200, fn: function () { go("ia"); } },
+    { t: 2200, fn: iaNext },
+    { t: 2200, fn: iaNext },
+    // 4 · Qué vive el usuario (el recorrido real)
+    { beat: "4 · Qué vive el usuario", t: 2400, fn: function () { go("google"); } },
+    { t: 1700, fn: googleSearch },
+    { t: 1800, fn: function () { go("landing"); } },
+    { t: 3200, fn: openTour },
     { t: 2200, fn: tourNext },
     { t: 1800, fn: tourNext },
     { t: 1800, fn: tourNext },   // cierra el tour y va a registro
     { t: 2400, fn: signup },
     { t: 1600, fn: function () { completeStep(1); } },
-    { t: 2200, fn: function () { go("inbox"); } },
+    { t: 2400, fn: function () { go("inbox"); } },
     { t: 1800, fn: openEmail },
     { t: 2600, fn: finishFromEmail }, // el CTA del correo funciona: emite la factura
     { t: 2400, fn: function () { go("app"); } }, // se ve el banner de éxito
-    { t: 5200, fn: function () { setView("growth"); } }, // war room en Google Chat (vista del equipo)
-    { t: 7000, fn: function () { go("warroom"); } }, // panel de datos (NSM mes a mes)
-    { t: 6500, fn: function () { go("flujo"); } },
+    // 5 · Cómo sabemos que funcionó (A/B + explorador + flujo + dashboard)
+    { beat: "5 · Cómo sabemos que funcionó", t: 2600, fn: function () { go("warroom"); } },
+    { t: 4200, fn: function () { go("explorar"); } },
+    { t: 3200, fn: function () { go("flujo"); } },
+    { beat: "El veredicto (dashboard)", t: 3000, fn: openDashboard },
   ];
 
   function startTour() {
@@ -1112,6 +1127,10 @@
     if (i >= TOUR.length) { stopTour(); return; }
     var item = TOUR[i];
     state.tour.i = i + 1;
+    if (item.beat) {
+      $("tourCaption").textContent = item.beat;
+      show("tourCaption", true);
+    }
     state.tour.timer = setTimeout(function () {
       item.fn();
       stepTour();
@@ -1122,6 +1141,7 @@
     if (state.tour && state.tour.timer) clearTimeout(state.tour.timer);
     state.tour = null;
     $("tourBtn").textContent = "▶ Recorrido guiado";
+    show("tourCaption", false);
   }
 
   function toggleTour() {

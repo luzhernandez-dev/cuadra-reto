@@ -76,6 +76,7 @@ Dos ideas que lo hacen funcionar:
   del día 8, así que "recuperar un 10% de los 952" **sobrestima** el impacto. El impacto realista se
   calcula sobre las **cohortes nuevas (~375 al mes) en sus primeros 7 días**, que es donde actúa el
   calendario D+1/D+3/D+7.
+- El límite de **15 envíos/día es un guardarraíl**, no una restricción de alcance: ~375 registros/mes ≈ **13/día**, que caben de sobra en 15/día. Los 427 atascados en «crear cliente» son backlog histórico, no un lote de un día.
 - **20%** → 45,4% · **30%** → 49,8%.
 - En ingresos: cada facturador es MRR; 66 facturadores extra ≈ +12% de la base facturadora (66 / 548).
 - **Regla de decisión escrita de antemano:** descarto si el IC 95% de la diferencia incluye 0;

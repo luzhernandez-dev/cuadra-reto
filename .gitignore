@@ -1,1 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
 .DS_Store
+
+# Credenciales (nunca subir claves; .env.example sí se sube como plantilla)
+.env
+.env.local
+
+# Artefactos generados (se regeneran con `python3 run.py` / `report.py`)
+reporte_flujo.html
+reporte_flujo.json

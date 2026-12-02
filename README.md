@@ -249,6 +249,8 @@ escribe **según la etapa del embudo donde se atascó, no según los días** des
 | creo_cliente (no emitió) | `terminar` 🏁 | emitir su primera factura | 225 |
 | facturó y se durmió | `volver` 🔁 | volver a facturar | — |
 
+> **Nota (427 vs 15/día):** los 427 atascados en «crear cliente» son el *backlog histórico acumulado* (la mayoría lleva >30 días sin avanzar y ya es irrecuperable), no un lote de un solo día. El límite de **15 correos/día es un guardarraíl de seguridad**, no el techo de la campaña: cubre de sobra el flujo de **registros nuevos (~13/día, ~92/semana)**, que es donde actúa el calendario D+1/D+3/D+7. Por eso el impacto se calcula sobre cohortes nuevas en sus primeros 7 días.
+
 Reglas del motor:
 
 - Asunto y botón en **A/B** (3 variantes compiten). La ganadora se decide por la **métrica de

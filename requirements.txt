@@ -1,0 +1,4 @@
+# Cuadra · Reto Growth IA
+# Sin dependencias: el flujo usa solo la stdlib de Python.
+# No hace falta `pip install` nada.
+# Requiere Python 3.6+ (probado en 3.9).
